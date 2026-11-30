@@ -20,11 +20,12 @@
   hace falta otro helper común, va en `internal/platform` y no contiene lógica de
   negocio.
 - Cada tabla tiene **un** servicio dueño que la escribe; los demás leen o piden por
-  mensaje/HTTP. Dueños actuales: `positions` → ingest; `tenants`, `gps_devices` →
-  api (ingest solo lee).
+  mensaje/HTTP. Dueños actuales: `positions` → ingest; `tenants`, `gps_devices`,
+  `users`, `sessions` → api (ingest solo lee `tenants`/`gps_devices`; realtime solo
+  lee `sessions`).
 - Biblioteca estándar primero: `net/http` (rutas de Go 1.22+), `log/slog`,
   `context`. Dependencias aprobadas: `pgx/v5`, `amqp091-go`, `goose/v3`,
-  `valkey-go`, `coder/websocket`. Otra dependencia necesita justificarse en el
+  `valkey-go`, `coder/websocket`, `golang.org/x/crypto` (bcrypt). Otra dependencia necesita justificarse en el
   `design.md`.
 - SQL a mano con `pgx` (sin ORM). Siempre parametrizado; nunca concatenar input.
 - Errores: `fmt.Errorf("contexto: %w", err)`; se loguean una sola vez, en el borde.

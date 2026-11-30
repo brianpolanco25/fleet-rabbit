@@ -93,6 +93,13 @@ services:
       rabbitmq: { condition: service_healthy }
     deploy: { replicas: 1, resources: { limits: { memory: 128m } } }
 
+  api:
+    <<: *go
+    build: { context: ../services, args: { SERVICE: api } }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    deploy: { replicas: 1, resources: { limits: { memory: 128m } } }
+
 volumes:
   pgdata:
   traccardata:
