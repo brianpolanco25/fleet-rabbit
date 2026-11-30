@@ -30,7 +30,7 @@
       "id": 3,
       "name": "deploy-fase-1-en-servidor-cabbity",
       "project": "infra",
-      "status": "in_progress",
+      "status": "approved",
       "sdd": true,
       "depends_on": [
         1
@@ -61,7 +61,7 @@
       "id": 5,
       "name": "api-auth-y-tenants",
       "project": "backend",
-      "status": "approved",
+      "status": "done",
       "sdd": true,
       "depends_on": [
         1
@@ -87,7 +87,8 @@
         "api expone CRUD de gps_devices (IMEI, protocolo, tenant) con validación de IMEI y unicidad",
         "Al crear o borrar un equipo, api lo registra o elimina en Traccar por su API REST",
         "Con esto se apaga database.registerUnknown en traccar.xml: un IMEI no registrado ya no llega a la cola",
-        "go test cubre alta, IMEI duplicado, protocolo inválido y fallo de Traccar sin dejar estado a medias"
+        "go test cubre alta, IMEI duplicado, protocolo inválido y fallo de Traccar sin dejar estado a medias",
+        "ingest deja de usar un device_id o tenant_id viejo cuando un equipo se borra o cambia de tenant (hoy la caché IMEI→id de ingest no expira): la invalidación se prueba con go test"
       ]
     },
     {
@@ -111,7 +112,7 @@
       "id": 8,
       "name": "scaffold-web-vue-y-componentes-del-design-system",
       "project": "web",
-      "status": "approved",
+      "status": "done",
       "sdd": true,
       "acceptance": [
         "web/ con Vue 3 + Vite + TypeScript + Pinia + Vue Router, scripts typecheck (vue-tsc) y test (vitest) que usa ./init.sh",

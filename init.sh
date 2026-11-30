@@ -205,10 +205,9 @@ smoke() {
     done
     [ "$n" = 1 ] && ok "la posición llegó a positions" || err "la posición no llegó en 30 s (docker compose logs traccar ingest)"
   else err "Traccar no aceptó la posición"; fi
-  # Limpieza siempre. La fila de tc_devices se conserva: borrarla por SQL deja incoherente la caché de Traccar.
-  sql_main "DELETE FROM positions WHERE device_id IN (SELECT id FROM gps_devices WHERE imei='$imei');
-    DELETE FROM gps_devices WHERE imei='$imei';
-    DELETE FROM tenants WHERE name='smoke' AND NOT EXISTS (SELECT 1 FROM gps_devices d WHERE d.tenant_id=tenants.id);" >/dev/null \
+  # Limpieza siempre, solo de posiciones. El tenant 'smoke', su gps_device y la fila de tc_devices se
+  # conservan: recrearlos cambia el id y ingest (caché IMEI→id sin expiración) y Traccar quedarían incoherentes.
+  sql_main "DELETE FROM positions WHERE device_id IN (SELECT id FROM gps_devices WHERE imei='$imei');" >/dev/null \
     && sql_traccar "DELETE FROM tc_positions WHERE deviceid IN (SELECT id FROM tc_devices WHERE uniqueid='$imei');" >/dev/null \
     || err "falló la limpieza del smoke (revisar gps_devices/tenants 'smoke' y tc_positions)"
 }

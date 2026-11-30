@@ -33,3 +33,12 @@ Cambio 1 (reviewer): `init.sh` `smoke()`, los 4 `psql` (`sql_main`/`sql_traccar`
 - `bash -n init.sh` OK; `./init.sh feature 3` → VERDE.
 - Prueba (postgres:17-alpine efímero, stdin multi-sentencia con `select * from no_existe`): sin flags rc=0; con `-v ON_ERROR_STOP=1 -1` rc=3.
 - No ejecutado: smoke, ssh, T5–T9.
+
+## Ronda 3 — servidor (T5–T9, ejecutado por el leader con aprobación de Brian 2026-11-30)
+
+- T5: proyecto `fleet-rabbit` + app Compose (appName `compose-navigate-mobile-hard-drive-htgkd2`), origen GitHub `main`, `./deploy/compose.yml`, autoDeploy, contraseñas `openssl rand -hex 24` solo en Dokploy.
+- T6: `composeStatus: done`; postgres/traccar-db/rabbitmq/traccar healthy, ingest y api Up, migrate Exited (0).
+- T7: desde fuera, abiertos solo 5027/5023/5004; 5055, 8082, 5432, 5672, 15672 cerrados. `ss` en el VPS: 5055 solo en 127.0.0.1.
+- T8: `SMOKE_SSH=cabbity ./init.sh smoke` sin proyecto → ROJO sin tocar nada (R12). Smoke remoto VERDE ×2 tras corregir la limpieza (abajo). Memoria medida con docker stats: **502 MiB** (< 3584).
+- Desviación de R11: la limpieza ya no borra el tenant `smoke` ni su `gps_device`; solo posiciones. Motivo: ingest cachea IMEI→device_id sin expiración (shortcut de #1); al recrear el equipo cambiaba el id y las posiciones se escribían con el id viejo (fallo observado en el servidor). Igual que con `tc_devices`, queda una huella fija de 1 tenant + 1 equipo. Se reinició ingest (remoto y local) una vez para vaciar la caché vieja.
+- Riesgo de fondo trasladado a #6: borrar o mover un equipo de tenant deja la caché de ingest apuntando al id/tenant viejo.

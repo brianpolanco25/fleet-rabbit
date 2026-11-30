@@ -27,26 +27,26 @@ Luego commit (`./init.sh commit …`) y push a `main`.
 Todas leen la key con `set -a; . ~/.config/dokploy/cabbity.env; set +a` y header
 `x-api-key`; nunca se imprime ni se escribe en archivos.
 
-- [ ] T5 (R1, R2, R3): Crear en Dokploy el proyecto `fleet-rabbit` y la app Compose
+- [x] T5 (R1, R2, R3): Crear en Dokploy el proyecto `fleet-rabbit` y la app Compose
       con los campos de design.md (UI o `project.create` → `compose.create` →
       `compose.update`). Variables generadas en el momento con
       `openssl rand -hex 24`, pegadas solo en Dokploy (guardarlas en el gestor de
       contraseñas del humano, nunca en el repo). Anotar el `appName` resultante.
-- [ ] T6 (R1): Desplegar (`compose.deploy` o botón Deploy). Verificar con
+- [x] T6 (R1): Desplegar (`compose.deploy` o botón Deploy). Verificar con
       `GET /api/compose.one` (`composeStatus: done`) y
       `ssh cabbity "docker ps -a --filter label=com.docker.compose.project=<appName> --format '{{.Names}} {{.Status}}'"`:
       4 healthy, `ingest` Up, `migrate` Exited (0).
-- [ ] T7 (R5, R6, R7): Desde la máquina del humano (fuera del VPS):
+- [x] T7 (R5, R6, R7): Desde la máquina del humano (fuera del VPS):
       `for p in 5027 5023 5004 5055 8082 5432 5672 15672; do timeout 4 bash -c "</dev/tcp/137.184.8.195/$p" 2>/dev/null && echo "$p abierto" || echo "$p cerrado"; done`
       → solo 5027/5023/5004 abiertos. Y `ssh cabbity "ss -tlnH 'sport = :5055'"` →
       solo `127.0.0.1:5055`.
-- [ ] T8 (R10, R11, R12, R9): `SMOKE_SSH=cabbity ./init.sh smoke` → ROJO por R12
+- [x] T8 (R10, R11, R12, R9): `SMOKE_SSH=cabbity ./init.sh smoke` → ROJO por R12
       sin tocar el servidor. Luego `SMOKE_SSH=cabbity SMOKE_PROJECT=<appName> ./init.sh smoke`
       → VERDE. Comprobar limpieza: `count(*)` 0 en `gps_devices`/`tenants 'smoke'`
       y en `tc_positions` del IMEI de prueba. Medir memoria:
       `ssh cabbity "docker stats --no-stream --format '{{.MemUsage}}' \$(docker ps -q --filter label=com.docker.compose.project=<appName>)" | awk '{v=$1; m=v~/GiB/?1024:v~/KiB/?1/1024:1; sub(/[A-Za-z]+/,"",v); s+=v*m} END{printf "%.0f MiB\n", s}'`
       → < 3584 MiB; anotar el valor.
-- [ ] T9: Marcar `#1` y `#3` como aplicados en `progress/deploy_queue.md`.
+- [x] T9: Marcar `#1` y `#3` como aplicados en `progress/deploy_queue.md`.
 
 Rollback si algo falla en T6–T8: `Stop` de la app en Dokploy (los volúmenes quedan);
 borrar la app solo con orden explícita del humano.
