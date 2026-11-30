@@ -111,7 +111,7 @@
       "id": 8,
       "name": "scaffold-web-vue-y-componentes-del-design-system",
       "project": "web",
-      "status": "in_progress",
+      "status": "approved",
       "sdd": true,
       "acceptance": [
         "web/ con Vue 3 + Vite + TypeScript + Pinia + Vue Router, scripts typecheck (vue-tsc) y test (vitest) que usa ./init.sh",

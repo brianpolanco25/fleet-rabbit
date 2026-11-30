@@ -1,0 +1,16 @@
+body { margin: 0; font-family: var(--font-sans); background: var(--surface-100); color: var(--ink); }
+
+.app-shell { display: grid; grid-template-columns: auto 1fr; height: 100dvh; }
+.app-main { overflow: auto; padding: var(--space-6); }
+.app-foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border-top: 1px solid var(--border); }
+.app-foot .fl-data { color: var(--ink-muted); overflow-wrap: anywhere; }
+.app-demo { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-4); background: var(--surface-200); border-radius: var(--radius-md); font-size: 13px; line-height: 18px; }
+
+.app-login { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-4); box-sizing: border-box; }
+.app-login__panel { width: 100%; max-width: 360px; box-sizing: border-box; padding: var(--space-6); background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--space-4); }
+.app-login__brand { display: flex; align-items: center; gap: var(--space-2); font-size: 16px; line-height: 24px; font-weight: 600; }
+.app-login__mark { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--brand); }
+.app-login__title { margin: 0; }
+.app-login__error { display: flex; align-items: flex-start; gap: var(--space-2); font-size: 13px; line-height: 18px; }
+.app-login__submit { width: 100%; }
+.app-module-title { margin: 0 0 var(--space-2); }
