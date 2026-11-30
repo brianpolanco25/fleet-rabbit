@@ -1,0 +1,190 @@
+{
+  "features": [
+    {
+      "id": 1,
+      "name": "ingesta-gps-traccar-rabbitmq-timescale",
+      "project": "backend",
+      "status": "done",
+      "sdd": false,
+      "acceptance": [
+        "Traccar decodifica teltonika, gt06, gl200 (Queclink) y osmand y publica PositionData JSON en el exchange topic gps (routing key positions)",
+        "ingest consume la cola quorum ingest.positions, agrupa 500 mensajes o 1 s y escribe en la hypertable positions; ack solo tras commit",
+        "Una reentrega no duplica filas (PK device_id,time + ON CONFLICT DO NOTHING) y un IMEI fuera de gps_devices se descarta con log",
+        "Con la BD principal caída las posiciones esperan en la cola y se guardan al volver (Traccar usa su propia BD)",
+        "go test ./internal/ingest/... verde (parser: nudos a km/h, ignición, coordenadas inválidas)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "harness-sdd-del-repo",
+      "project": "harness",
+      "status": "done",
+      "sdd": false,
+      "acceptance": [
+        "CLAUDE.md en rol leader, agentes leader/spec_author/implementer/reviewer/security_auditor en .claude/agents/",
+        "init.sh con doctor, gates dirigido y completo por project, smoke, backlog con lock, commit con allowlist y graph",
+        "docs/specs.md, docs/conventions.md, docs/skills.md, CHECKPOINTS.md y progress/ con current.md y deploy_queue.md"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "deploy-fase-1-en-servidor-cabbity",
+      "project": "infra",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "El stack de deploy/compose.yml corre en Dokploy en el VPS de Cabbity con secretos en variables de Dokploy, nunca en el repo",
+        "Solo los puertos GPS de Traccar (5027, 5023, 5004) quedan expuestos; Postgres, RabbitMQ, la UI de Traccar y el 5055 no son accesibles desde internet",
+        "El consumo total de memoria del stack queda bajo 3,5 GB medido con docker stats",
+        "./init.sh smoke adaptado (o un equivalente documentado) demuestra el flujo contra el servidor"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "retencion-de-posiciones-en-bd-de-traccar",
+      "project": "infra",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "tc_positions de Traccar no crece sin límite: se borran posiciones de más de N días (N configurable, por defecto 3) sin borrar la última posición de cada equipo",
+        "El mecanismo corre solo (sin intervención) y su ejecución queda en logs",
+        "Verificación documentada: con filas sembradas antiguas, tras correr quedan solo las recientes y la última de cada equipo"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "api-auth-y-tenants",
+      "project": "backend",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "Nuevo servicio api (cmd/api) con net/http estándar: login con correo y contraseña, sesión por token, logout",
+        "Usuarios pertenecen a un tenant; roles mínimos admin, despacho, solo_lectura",
+        "Toda query de negocio filtra por tenant_id del usuario autenticado (y RLS en Postgres como segunda barrera)",
+        "Contraseñas con argon2id o bcrypt; rate limit en login; errores en español con qué pasó y qué hacer",
+        "go test cubre login correcto, contraseña inválida, token vencido y acceso cruzado entre tenants rechazado"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "alta-de-equipos-gps-y-registro-en-traccar",
+      "project": "backend",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        5
+      ],
+      "acceptance": [
+        "api expone CRUD de gps_devices (IMEI, protocolo, tenant) con validación de IMEI y unicidad",
+        "Al crear o borrar un equipo, api lo registra o elimina en Traccar por su API REST",
+        "Con esto se apaga database.registerUnknown en traccar.xml: un IMEI no registrado ya no llega a la cola",
+        "go test cubre alta, IMEI duplicado, protocolo inválido y fallo de Traccar sin dejar estado a medias"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "realtime-websocket-por-viewport",
+      "project": "backend",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        5
+      ],
+      "acceptance": [
+        "ingest guarda la última posición de cada unidad en Valkey (GEOADD por tenant + hash con velocidad, rumbo, ignición y hora)",
+        "Nuevo servicio realtime: WebSocket autenticado con el token de api; el cliente se suscribe a un bbox y recibe el estado inicial (GEOSEARCH) y luego cambios en lotes de 1 s",
+        "Un cliente nunca recibe unidades de otro tenant ni fuera de su bbox",
+        "realtime no guarda estado propio: varias réplicas consumen con colas exclusivas por réplica",
+        "go test cubre filtro por bbox, filtro por tenant y agrupación en lotes"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "scaffold-web-vue-y-componentes-del-design-system",
+      "project": "web",
+      "status": "pending",
+      "sdd": true,
+      "acceptance": [
+        "web/ con Vue 3 + Vite + TypeScript + Pinia + Vue Router, scripts typecheck (vue-tsc) y test (vitest) que usa ./init.sh",
+        "tokens.css de design/ como única fuente de color, temas light y dark por data-theme, IBM Plex Sans y Mono",
+        "Portados a .vue con las clases fl-* y el contrato de index.d.ts: Icon, Button, StatusBadge, SideNav, TextField, Select",
+        "Login contra api y layout con SideNav; textos en español dominicano con tuteo",
+        "Un test de vitest por componente portado que asevera la clase fl-* y el texto o ícono del estado (nunca solo color)"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "mapa-en-vivo",
+      "project": "web",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        7,
+        8
+      ],
+      "acceptance": [
+        "Pantalla Mapa en vivo según design/prototipo/Main.dc.html con MapLibre GL: VehicleMarker por unidad, sin clúster por defecto",
+        "Se suscribe a realtime con el bbox visible y lo actualiza al mover el mapa; 10.000 unidades sin congelar la UI",
+        "Barra de íconos con un panel abierto a la vez, Solo mapa, lista de unidades virtualizada y tarjeta de unidad minimizable",
+        "Tipos de mapa Mapa y Noche con teselas vectoriales; Satélite y Relieve quedan pendientes de proveedor"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "maestros-vehiculos-remolques-conductores-api",
+      "project": "backend",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        6
+      ],
+      "acceptance": [
+        "CRUD paginado de vehículos, remolques y conductores por tenant con los campos de design/prototipo (Vehiculos, Remolques, Conductores, NuevoVehiculo)",
+        "Vehículo enlaza a un equipo GPS; remolque se engancha a un vehículo; conductor se asigna a un vehículo",
+        "Documentos con fecha de vencimiento por entidad",
+        "go test cubre paginación, filtros, enlaces y aislamiento por tenant"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "maestros-vehiculos-remolques-conductores-web",
+      "project": "web",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        8,
+        10
+      ],
+      "acceptance": [
+        "Pantallas Vehículos, Remolques y Conductores con FleetTable paginada y ficha, según el prototipo",
+        "Alta de vehículo con el patrón VehicleForm",
+        "Documentos por vencer visibles con estado de texto + ícono"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "geocercas-y-servicio-rules",
+      "project": "backend",
+      "status": "pending",
+      "sdd": true,
+      "depends_on": [
+        10
+      ],
+      "acceptance": [
+        "api: CRUD de geocercas (polígono PostGIS, tipo) por tenant",
+        "Nuevo servicio rules: consume posiciones, detecta entrada y salida de geocercas con un índice espacial en memoria y publica en domain.events",
+        "Miles de geocercas por tenant sin pasar de 5 ms por posición (benchmark en go test)",
+        "go test cubre entrada, salida, polígono cóncavo y recarga al cambiar una geocerca"
+      ]
+    }
+  ]
+}

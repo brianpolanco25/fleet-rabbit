@@ -1,0 +1,5 @@
+deploy/.env
+web/node_modules
+web/dist
+.cache/
+graphify-out/
