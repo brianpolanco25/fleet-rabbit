@@ -1,0 +1,99 @@
+# fleet-rabbit — fase 1 (servidor Cabbity). Para 10k equipos: mismo archivo, más réplicas y límites mayores.
+name: fleet-rabbit
+
+x-go: &go
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgres://fleet_rabbit:${POSTGRES_PASSWORD}@postgres:5432/fleet_rabbit
+    AMQP_URL: amqp://fleet_rabbit:${RABBITMQ_PASSWORD}@rabbitmq:5672
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fleet_rabbit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: fleet_rabbit
+    volumes:
+      - pgdata:/home/postgres/pgdata
+    healthcheck:
+      test: pg_isready -U fleet_rabbit -d fleet_rabbit
+      interval: 5s
+      retries: 20
+    deploy: { resources: { limits: { memory: 1536m } } }
+
+  # Traccar's own DB, separate so an outage of the main DB doesn't stop GPS intake (RabbitMQ buffers instead).
+  traccar-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: traccar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: traccar
+    volumes:
+      - traccardata:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U traccar -d traccar
+      interval: 5s
+      retries: 20
+    deploy: { resources: { limits: { memory: 256m } } }
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: fleet_rabbit
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      retries: 20
+    deploy: { resources: { limits: { memory: 512m } } }
+
+  traccar:
+    image: traccar/traccar:6.10
+    restart: unless-stopped
+    environment:
+      CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      FORWARD_URL: amqp://fleet_rabbit:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      EVENT_FORWARD_URL: amqp://fleet_rabbit:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      JAVA_OPTS: -Xmx512m
+    volumes:
+      - ./traccar/traccar.xml:/opt/traccar/conf/traccar.xml:ro
+    ports:
+      - "5027:5027"   # teltonika
+      - "5023:5023"   # gt06
+      - "5004:5004"   # queclink
+      - "5055:5055"   # osmand (pruebas / app conductor)
+    healthcheck:
+      test: wget -q -O /dev/null http://localhost:8082/api/server
+      interval: 5s
+      retries: 30
+    depends_on:
+      traccar-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    deploy: { resources: { limits: { memory: 768m } } }
+
+  migrate:
+    <<: *go
+    restart: "no"
+    build: { context: ../services, args: { SERVICE: migrate } }
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  ingest:
+    <<: *go
+    build: { context: ../services, args: { SERVICE: ingest } }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+    deploy: { replicas: 1, resources: { limits: { memory: 128m } } }
+
+volumes:
+  pgdata:
+  traccardata:
+  rabbitdata:

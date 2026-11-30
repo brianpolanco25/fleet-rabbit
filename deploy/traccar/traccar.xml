@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<properties>
+    <entry key='logger.console'>true</entry>
+    <entry key='database.driver'>org.postgresql.Driver</entry>
+    <entry key='database.url'>jdbc:postgresql://traccar-db:5432/traccar</entry>
+    <entry key='database.user'>traccar</entry>
+    <!-- shortcut: registers any IMEI so it reaches the queue; ingest drops IMEIs not in gps_devices. Switch to api-driven registration before opening ports to the internet. -->
+    <entry key='database.registerUnknown'>true</entry>
+
+    <!-- Only the protocols we support. teltonika 5027, gt06 5023, gl200 (Queclink) 5004, osmand 5055 (HTTP, tests and driver app) -->
+    <entry key='protocols.enable'>teltonika,gt06,gl200,osmand</entry>
+
+    <entry key='forward.type'>amqp</entry>
+    <!-- Secrets come from env (CONFIG_USE_ENVIRONMENT_VARIABLES): DATABASE_PASSWORD, FORWARD_URL, EVENT_FORWARD_URL -->
+    <entry key='forward.exchange'>gps</entry>
+    <entry key='forward.topic'>positions</entry>
+    <entry key='forward.retry.enable'>true</entry>
+
+    <entry key='event.forward.type'>amqp</entry>
+    <entry key='event.forward.exchange'>gps</entry>
+    <entry key='event.forward.topic'>events</entry>
+
+    <entry key='filter.enable'>true</entry>
+    <entry key='filter.invalid'>true</entry>
+    <entry key='filter.zero'>true</entry>
+</properties>
