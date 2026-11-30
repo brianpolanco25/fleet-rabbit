@@ -1,0 +1,23 @@
+<!-- @dsCard group="Rutas" height=640 subtitle="Panel flotante de ruta con paradas y ETA" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;background:var(--surface-200)}</style></head>
+<body><div id="root"></div>
+<script>
+const { RoutePanel, Button } = window.Flota; const h = React.createElement;
+const route = {
+  code: 'RT-2026-1130-07', origin: 'Santo Domingo', destination: 'Santiago',
+  vehicle: 'L-482915', trailer: 'R-01244', driver: 'Ramón Peña', etaFinal: '14:35', delayMin: 18,
+  stops: [
+    { name: 'Centro de distribución Haina', eta: '06:30', status: 'done', note: 'Carga 45 min' },
+    { name: 'Villa Altagracia — Combustible', eta: '07:35', status: 'done' },
+    { name: 'Bonao — Cliente Agroindustrial', eta: '09:55', status: 'done', note: 'Llegó +18 min' },
+    { name: 'La Vega — Almacén Norte', eta: '11:40', status: 'current' },
+    { name: 'Moca — Ferretería del Cibao', eta: '12:55', status: 'pending', note: 'Descarga 30 min' },
+    { name: 'Santiago — Zona Franca', eta: '14:35', status: 'late', note: '+18 min sobre lo planificado' }
+  ]
+};
+ReactDOM.createRoot(document.getElementById('root')).render(h(RoutePanel, {
+  route,
+  actions: h(React.Fragment, null, h(Button, { size: 'sm', variant: 'ghost' }, 'Llamar conductor'), h(Button, { size: 'sm' }, 'Ver en mapa'))
+}));
+</script></body></html>

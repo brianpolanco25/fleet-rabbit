@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inteligencia — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+.tab{all:unset;box-sizing:border-box;height:44px;padding:0 2px;font:500 14px/20px var(--font-sans);color:var(--ink-muted);border-bottom:2px solid transparent;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:999px;font:500 12px/16px var(--font-sans);color:var(--ink);cursor:pointer;background:var(--surface-000)}
+.chip:hover{background:var(--surface-200)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:var(--radius-md);background:var(--surface-200)}
+.seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;height:30px;padding:0 10px;border-radius:var(--radius-sm);font:500 13px/30px var(--font-sans);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface-000);box-shadow:0 1px 2px rgba(20,25,26,.15)}
+.ask{all:unset;box-sizing:border-box;flex:1;min-width:0;height:40px;padding:0 12px;font:400 14px/20px var(--font-sans);color:var(--ink)}
+.ask::placeholder{color:var(--ink-muted)}
+.tab:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card{display:flex;flex-direction:column;background:var(--surface-000);border:1px solid var(--border);border-radius:var(--radius-md)}
+.kv td,.kv th{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;font:400 13px/18px var(--font-sans)}
+.kv th{font:500 12px/16px var(--font-sans);color:var(--ink-muted);background:var(--surface-200)}
+.kv .n{text-align:right;font-family:var(--font-mono);font-weight:500}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 960px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="ia"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column;">
+<header style="display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 0; background: var(--surface-000); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h1 class="heading-1" style="margin: 0;">Inteligencia</h1>
+<span class="body" style="color: var(--ink-muted);">Planifica rutas, mide su rendimiento y detecta lo que no es normal, aprendiendo de 14 meses de histórico.</span>
+</div>
+<form style="display: flex; align-items: center; gap: 4px; width: 520px; max-width: 100%; padding-left: 12px; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-000);">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--brand);"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg>
+<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);" for="ask">Pregunta a la IA</label>
+<input id="ask" class="ask" placeholder="Pregunta: ¿qué rutas de hoy van a llegar tarde?">
+<x-import component-from-global-scope="Flota.Button" variant="primary" size="sm" type="submit" style="margin-right: 4px;">Preguntar</x-import>
+</form>
+</div>
+<div role="tablist" aria-label="Secciones" style="display: flex; gap: 24px;">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" class="tab" aria-selected="{{t.on}}" style="{{t.style}}" onClick="{{t.pick}}">{{t.label}} <span class="data" style="font-size: 12px; color: var(--ink-muted);">{{t.badge}}</span></button>
+</sc-for>
+</div>
+</header>
+
+<div style="flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+
+<sc-if value="{{tab.plan}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+<section class="card" aria-label="Datos del plan" style="flex: 1 1 320px; max-width: 380px;">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-bottom: 1px solid var(--border);">
+<h2 class="heading-2" style="margin: 0;">Plan para mañana</h2>
+<span class="caption" style="color: var(--ink-muted);">Martes 1 dic 2026 · sucursal Haina</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border); border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; padding: 12px 16px; background: var(--surface-000);"><span class="caption" style="color: var(--ink-muted);">Pedidos</span><span class="data" style="font-size: 20px; line-height: 28px;">1,184</span></div>
+<div style="display: flex; flex-direction: column; padding: 12px 16px; background: var(--surface-000);"><span class="caption" style="color: var(--ink-muted);">Unidades disponibles</span><span class="data" style="font-size: 20px; line-height: 28px;">96</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<span class="caption" style="color: var(--ink-muted);">Objetivo</span>
+<div class="seg" role="group" aria-label="Objetivo">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="3"><button type="button" aria-pressed="{{g.on}}" onClick="{{g.pick}}">{{g.label}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<span class="caption" style="color: var(--ink-muted);">Restricciones que respeta</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px;">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="7">
+<button type="button" class="chip" aria-pressed="{{r.on}}" style="{{r.style}}" onClick="{{r.pick}}">{{r.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px;">
+<span class="caption" style="color: var(--ink-muted);">Aprendido del histórico y usado en este plan</span>
+<sc-for list="{{learned}}" as="l" hint-placeholder-count="4">
+<div style="display: flex; gap: 8px;"><span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 7px; flex: none; border-radius: 50%; background: var(--brand);"></span><span class="caption">{{l}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+<div class="card">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h2 class="heading-2" style="margin: 0;">Propuesta de la IA vs plan manual</h2>
+<span class="caption" style="color: var(--ink-muted);">Generada hace 3 min · objetivo {{goalName}} · simulada con tráfico previsto</span>
+</div>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Regenerar</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="primary" size="sm">Revisar y despachar</x-import>
+</div>
+</div>
+<div style="overflow-x: auto;">
+<table class="kv" style="width: 100%; min-width: 560px; border-collapse: collapse;">
+<thead><tr><th scope="col">Indicador</th><th scope="col" class="n" style="font-family: var(--font-sans);">Plan manual</th><th scope="col" class="n" style="font-family: var(--font-sans);">Propuesta IA</th><th scope="col" class="n" style="font-family: var(--font-sans);">Cambio</th></tr></thead>
+<tbody>
+<sc-for list="{{compare}}" as="c" hint-placeholder-count="6">
+<tr><td>{{c.k}}</td><td class="n" style="color: var(--ink-muted);">{{c.a}}</td><td class="n">{{c.b}}</td><td class="n" style="{{c.style}}">{{c.d}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h3 class="body-strong" style="margin: 0;">Rutas propuestas <span class="data" style="color: var(--ink-muted);">91</span></h3>
+<span class="caption" style="color: var(--ink-muted);">Ordenadas por las que más cambian</span>
+</div>
+<sc-for list="{{proposed}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<span class="data" style="width: 64px;">{{p.code}}</span>
+<div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="body">{{p.desc}}</span>
+<span class="caption" style="color: var(--ink-muted);">Por qué: {{p.why}}</span>
+</div>
+<span class="caption" style="width: 120px;"><span class="data" style="font-size: 12px;">{{p.stops}}</span> paradas · <span class="data" style="font-size: 12px;">{{p.km}}</span></span>
+<span class="caption" title="Confianza del modelo" style="width: 96px;">Confianza <span class="data" style="font-size: 12px;">{{p.conf}}</span></span>
+<x-import component-from-global-scope="Flota.Button" variant="ghost" size="sm">Ver en mapa</x-import>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tab.rend}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div class="card" style="padding: 14px 16px; gap: 4px;">
+<span class="caption" style="color: var(--ink-muted);">{{k.label}}</span>
+<span class="data" style="font-size: 24px; line-height: 32px;">{{k.value}}</span>
+<span class="caption" style="{{k.deltaStyle}}">{{k.delta}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+<div class="card" style="flex: 1 1 420px; min-width: 0; padding: 16px; gap: 12px;">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+<h2 class="heading-2" style="margin: 0;">Error de ETA por semana</h2>
+<span class="caption" style="color: var(--ink-muted);">minutos, promedio absoluto</span>
+</div>
+<svg role="img" aria-label="El error de ETA baja de 9.4 a 3.9 minutos en 10 semanas" viewBox="0 0 520 200" style="width: 100%; height: auto;">
+<path d="M40 20H510M40 70H510M40 120H510M40 170H510" style="stroke: var(--border); stroke-width: 1;"></path>
+<text x="32" y="24" text-anchor="end" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">10</text>
+<text x="32" y="74" text-anchor="end" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">7</text>
+<text x="32" y="124" text-anchor="end" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">4</text>
+<text x="32" y="174" text-anchor="end" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">1</text>
+<path d="M50 30 L100 37 L150 52 L200 60 L250 80 L300 95 L350 107 L400 112 L450 118 L500 122" style="fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;"></path>
+<circle cx="500" cy="122" r="4" style="fill: var(--brand);"></circle>
+<text x="496" y="110" text-anchor="end" style="font: 500 12px var(--font-mono); fill: var(--ink);">3.9 min</text>
+<path d="M50 35H500" style="stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 4 4;"></path>
+<text x="500" y="48" text-anchor="end" style="font: 500 11px var(--font-sans); fill: var(--ink-muted);">ETA fija del plan manual · 9.1 min</text>
+<text x="50" y="194" text-anchor="middle" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">S38</text>
+<text x="275" y="194" text-anchor="middle" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">S43</text>
+<text x="500" y="194" text-anchor="middle" style="font: 500 11px var(--font-mono); fill: var(--ink-muted);">S48</text>
+</svg>
+</div>
+<div class="card" style="flex: 1 1 420px; min-width: 0; overflow-x: auto;">
+<div style="padding: 16px 16px 8px;"><h2 class="heading-2" style="margin: 0;">Rutas recurrentes: plan vs real</h2></div>
+<table class="kv" style="width: 100%; min-width: 520px; border-collapse: collapse;">
+<thead><tr><th scope="col">Ruta tipo</th><th scope="col" class="n" style="font-family: var(--font-sans);">Viajes</th><th scope="col" class="n" style="font-family: var(--font-sans);">Puntualidad</th><th scope="col" class="n" style="font-family: var(--font-sans);">Desvío prom.</th><th scope="col">Lo que la IA ajustó</th></tr></thead>
+<tbody>
+<sc-for list="{{recurring}}" as="r" hint-placeholder-count="4">
+<tr><td>{{r.name}}</td><td class="n">{{r.trips}}</td><td class="n">{{r.ontime}}</td><td class="n">{{r.dev}}</td><td class="caption">{{r.fix}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tab.anom}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+<div style="display: flex; flex-wrap: wrap; gap: 6px;">
+<sc-for list="{{anomFilters}}" as="f" hint-placeholder-count="5">
+<button type="button" class="chip" aria-pressed="{{f.on}}" style="{{f.style}}" onClick="{{f.pick}}">{{f.label}} <span class="data" style="font-size: 11px;">{{f.count}}</span></button>
+</sc-for>
+</div>
+<span class="caption" style="color: var(--ink-muted);">Últimas 24 h · tus respuestas entrenan el modelo</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px;">
+<sc-for list="{{anoms}}" as="a" hint-placeholder-count="6">
+<article class="card" style="padding: 16px; gap: 10px;">
+<div style="display: flex; align-items: center; gap: 8px;">
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{a.sev}}" label="{{a.sevLabel}}" size="sm"></x-import>
+<span class="caption" style="color: var(--ink-muted);">{{a.kind}}</span>
+<span class="caption" style="margin-left: auto; color: var(--ink-muted);">Confianza <span class="data" style="font-size: 12px; color: var(--ink);">{{a.conf}}</span></span>
+</div>
+<h3 class="body-strong" style="margin: 0;">{{a.title}}</h3>
+<div style="display: grid; grid-template-columns: 96px 1fr; gap: 4px 12px;">
+<span class="caption" style="color: var(--ink-muted);">Qué vimos</span><span class="caption">{{a.seen}}</span>
+<span class="caption" style="color: var(--ink-muted);">Lo normal</span><span class="caption">{{a.normal}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
+<a href="Main.dc.html" class="fl-btn fl-btn--secondary fl-btn--sm" style="text-decoration: none;">Ver en mapa</a>
+<x-import component-from-global-scope="Flota.Button" variant="primary" size="sm">Crear caso</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="ghost" size="sm">Es normal</x-import>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'plan', goal: 'costo', anomF: 'all',
+      rules: { ventanas: true, capacidad: true, tipo: true, restringidas: true, horas: true, prioridad: true, retorno: false } };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var GOALS = { costo: 'menor costo', tiempo: 'menor tiempo', balance: 'carga equilibrada' };
+    var CMP = {
+      costo: [ ['Rutas', '104', '91', '−13', 1], ['Distancia total', '6,820 km', '5,940 km', '−12.9%', 1], ['Horas de manejo', '812 h', '731 h', '−10.0%', 1], ['Entregas a tiempo (previsto)', '87%', '95%', '+8 pts', 1], ['Uso de capacidad', '71%', '84%', '+13 pts', 1], ['Pedidos sin asignar', '0', '6', '+6', 0] ],
+      tiempo: [ ['Rutas', '104', '99', '−5', 1], ['Distancia total', '6,820 km', '6,310 km', '−7.5%', 1], ['Horas de manejo', '812 h', '702 h', '−13.5%', 1], ['Entregas a tiempo (previsto)', '87%', '97%', '+10 pts', 1], ['Uso de capacidad', '71%', '76%', '+5 pts', 1], ['Pedidos sin asignar', '0', '0', '0', 1] ],
+      balance: [ ['Rutas', '104', '96', '−8', 1], ['Distancia total', '6,820 km', '6,120 km', '−10.3%', 1], ['Horas de manejo', '812 h', '748 h', '−7.9%', 1], ['Entregas a tiempo (previsto)', '87%', '94%', '+7 pts', 1], ['Diferencia entre jornadas', '±3.4 h', '±0.9 h', '−74%', 1], ['Pedidos sin asignar', '0', '0', '0', 1] ]
+    };
+    var RULES = [ ['ventanas', 'Ventanas horarias'], ['capacidad', 'Capacidad kg / m³ / pallets'], ['tipo', 'Tipo de unidad'], ['restringidas', 'Zonas restringidas'], ['horas', 'Horas de manejo'], ['prioridad', 'Clientes prioritarios'], ['retorno', 'Regreso al CD'] ];
+    var ANOMS = [
+      { type: 'combustible', sev: 'alert', sevLabel: 'Alta', kind: 'Combustible', conf: '92%', title: 'Posible extracción de combustible en L-118377', seen: 'Caída de 38 L en 4 min con motor apagado, 02:14, patio CD Herrera.', normal: 'Con motor apagado el nivel no baja más de 1 L por hora.' },
+      { type: 'gps', sev: 'alert', sevLabel: 'Alta', kind: 'Señal GPS', conf: '81%', title: 'Pérdida de señal repetida en el mismo tramo · L-205566', seen: 'Sin señal 3 días seguidos entre km 9 y km 14 de la Autopista Duarte.', normal: 'Otras 212 unidades cruzan ese tramo sin perder señal. Revisa un posible inhibidor.' },
+      { type: 'parada', sev: 'idle', sevLabel: 'Media', kind: 'Parada no programada', conf: '88%', title: 'L-330114 se detiene en el mismo punto 4 de 5 días', seen: 'Paradas de 25 a 40 min en Av. Máximo Gómez esq. San Martín, fuera de cualquier geocerca.', normal: 'La ruta R-2617 no tiene paradas en ese tramo.' },
+      { type: 'ruta', sev: 'idle', sevLabel: 'Media', kind: 'Desvío recurrente', conf: '76%', title: 'R-2604 se desvía 3 km en 6 de 10 viajes', seen: 'Mismo desvío por Villa Mella, distintos conductores.', normal: 'Si el desvío es más rápido, la IA propone hacerlo parte del plan.' },
+      { type: 'carga', sev: 'idle', sevLabel: 'Media', kind: 'Puerta / temperatura', conf: '84%', title: 'Puerta del refrigerado R-01302 abierta fuera de geocerca', seen: 'Abierta 6 min a 2 km del cliente; temperatura subió de 4 °C a 9 °C.', normal: 'La puerta solo se abre dentro de la geocerca de entrega.' },
+      { type: 'parada', sev: 'offline', sevLabel: 'Baja', kind: 'Tiempo de descarga', conf: '69%', title: 'Descarga lenta en Almacén Av. Kennedy', seen: '23 min hoy; 3 de las últimas 5 visitas pasaron de 20 min.', normal: 'Promedio de 14 meses: 17 min. La IA ya ajustó el tiempo de servicio.' }
+    ];
+    var AF = [ ['all', 'Todas'], ['combustible', 'Combustible'], ['gps', 'GPS'], ['parada', 'Paradas'], ['ruta', 'Rutas'], ['carga', 'Carga'] ];
+    return {
+      theme: this.props.theme ?? 'light',
+      nav: NAV,
+      tabs: [ ['plan', 'Optimizar rutas', ''], ['rend', 'Rendimiento', ''], ['anom', 'Anomalías', '6'] ].map(function (x) {
+        var on = st.tab === x[0];
+        return { label: x[1], badge: x[2], on: on, style: on ? 'color: var(--ink); border-bottom-color: var(--brand);' : '', pick: function () { self.setState({ tab: x[0] }); } };
+      }),
+      tab: { plan: st.tab === 'plan', rend: st.tab === 'rend', anom: st.tab === 'anom' },
+      goals: [ ['costo', 'Menor costo'], ['tiempo', 'Menor tiempo'], ['balance', 'Equilibrar'] ].map(function (g) { return { label: g[1], on: st.goal === g[0], pick: function () { self.setState({ goal: g[0] }); } }; }),
+      goalName: GOALS[st.goal],
+      rules: RULES.map(function (r) { var on = st.rules[r[0]]; return { label: r[1], on: on, style: on ? 'background: var(--brand-soft); border-color: var(--brand);' : '', pick: function () { var n = Object.assign({}, self.state.rules); n[r[0]] = !n[r[0]]; self.setState({ rules: n }); } }; }),
+      learned: [
+        'Almacén Av. Kennedy descarga en 17 min promedio (el plan usaba 10).',
+        'Av. Winston Churchill suma 22 min entre 07:00 y 08:00 los martes.',
+        'Ferretería Ochoa no recibe antes de las 08:00 aunque su ventana diga 07:00.',
+        'Ramón Peña entrega 12% más rápido en rutas de zona industrial.'
+      ],
+      compare: CMP[st.goal].map(function (c) { return { k: c[0], a: c[1], b: c[2], d: c[3], style: c[4] ? 'color: var(--status-moving);' : 'color: var(--status-idle);' }; }),
+      proposed: [
+        { code: 'IA-014', desc: 'Une R-2611 y R-2620: Haina → Kennedy → Ochoa → Zona Franca → La Romana', why: 'mismo remolque, ventanas compatibles; libera 1 cabezote.', stops: 6, km: '142 km', conf: '91%' },
+        { code: 'IA-022', desc: 'Sale 06:40 en lugar de 07:10 para CD Herrera → Santiago', why: 'evita la cola de Autopista Duarte vista en 9 de 10 martes.', stops: 4, km: '168 km', conf: '87%' },
+        { code: 'IA-031', desc: 'Pasa Distribuidora Caribe después de Almacén Av. Kennedy', why: 'Caribe recibe hasta las 12:00 y Kennedy cierra muelle a las 09:00.', stops: 5, km: '44 km', conf: '83%' },
+        { code: 'IA-047', desc: 'Asigna refrigerado R-01302 solo a pedidos con cadena de frío', why: 'hoy viaja vacío de frío en 3 de 5 rutas.', stops: 7, km: '96 km', conf: '79%' }
+      ],
+      kpis: [
+        { label: 'Error de ETA', value: '3.9 min', delta: '−5.5 min desde que aprende', deltaStyle: 'color: var(--status-moving);' },
+        { label: 'Entregas a tiempo (30 días)', value: '93.4%', delta: '+6.1 pts vs plan manual', deltaStyle: 'color: var(--status-moving);' },
+        { label: 'Km reales vs planificados', value: '+3.2%', delta: 'antes +9.8%', deltaStyle: 'color: var(--status-moving);' },
+        { label: 'Sugerencias aceptadas', value: '78%', delta: '1,906 de 2,444', deltaStyle: 'color: var(--ink-muted);' }
+      ],
+      recurring: [
+        { name: 'Haina → Zona Franca', trips: 64, ontime: '89%', dev: '1.1 km', fix: 'Tiempo de descarga en Kennedy de 10 a 17 min.' },
+        { name: 'CD Herrera → Santiago', trips: 58, ontime: '81%', dev: '2.7 km', fix: 'Salida 30 min antes los martes y jueves.' },
+        { name: 'Haina → La Romana', trips: 41, ontime: '95%', dev: '0.4 km', fix: 'Sin cambios: el plan ya coincide con lo real.' },
+        { name: 'CD Herrera → Baní', trips: 37, ontime: '92%', dev: '0.8 km', fix: 'Evita Av. 27 de Febrero en hora pico.' }
+      ],
+      anomFilters: AF.map(function (f) { var on = st.anomF === f[0]; return { label: f[1], on: on, count: f[0] === 'all' ? ANOMS.length : ANOMS.filter(function (a) { return a.type === f[0]; }).length, style: on ? 'background: var(--brand); color: var(--brand-ink); border-color: var(--brand);' : '', pick: function () { self.setState({ anomF: f[0] }); } }; }),
+      anoms: ANOMS.filter(function (a) { return st.anomF === 'all' || a.type === st.anomF; })
+    };
+  }
+}
+</script>
+</body>
+</html>

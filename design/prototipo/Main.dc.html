@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa en vivo — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+.ib{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:32px;padding:0 8px;border-radius:var(--radius-md);color:var(--ink);font:500 13px/18px var(--font-sans);cursor:pointer}
+.ib:hover{background:var(--surface-200)}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:var(--brand-soft);color:var(--ink)}
+.tb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:36px;height:36px;color:var(--ink);cursor:pointer}
+.tb:hover{background:var(--surface-200)}
+.tb[aria-expanded=true]{background:var(--brand-soft)}
+.ib:focus-visible,.tb:focus-visible,.urow:focus-visible,.sf:focus-visible,.seg button:focus-visible,.tile:focus-visible,.tchip:focus-visible,.sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.urow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+.urow:hover{background:var(--surface-200)}
+.sf{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;border-radius:var(--radius-sm);font:500 12px/16px var(--font-mono);color:var(--ink);cursor:pointer}
+.sf:hover{background:var(--surface-200)}
+.pop{width:288px;box-sizing:border-box;display:flex;flex-direction:column;background:var(--surface-000);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-float);max-height:600px;overflow:auto}
+.pop h2{margin:0;font:600 14px/20px var(--font-sans)}
+.psec{display:flex;flex-direction:column;padding:8px 16px 10px;border-top:1px solid var(--border)}
+.psec>.cap{font:500 12px/16px var(--font-sans);color:var(--ink-muted);padding:4px 0 2px}
+.row{display:flex;align-items:center;gap:8px;min-height:32px;font:400 13px/18px var(--font-sans);color:var(--ink);cursor:pointer}
+.row>.t{flex:1}
+.row>.n{font:500 12px/16px var(--font-mono);color:var(--ink-muted)}
+.sw{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:28px;height:16px;margin:0;border-radius:999px;background:var(--border-strong);cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface-000);transition:left .15s}
+.sw:checked{background:var(--brand)}
+.sw:checked::after{left:14px}
+.sw:disabled{opacity:.4}
+.seg{display:flex;gap:2px;padding:2px;border-radius:var(--radius-md);background:var(--surface-200)}
+.seg button{all:unset;box-sizing:border-box;flex:1;text-align:center;height:26px;padding:0 8px;border-radius:var(--radius-sm);font:500 12px/26px var(--font-sans);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface-000);box-shadow:0 1px 2px rgba(20,25,26,.15)}
+.tile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:4px;border:2px solid transparent;border-radius:var(--radius-md);cursor:pointer;font:500 12px/16px var(--font-sans);color:var(--ink);text-align:center}
+.tile[aria-pressed=true]{border-color:var(--brand)}
+.tchip{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;height:28px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font:400 12px/16px var(--font-sans);color:var(--ink);cursor:pointer}
+.tchip[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+.mini{font:500 12px/16px var(--font-sans);color:var(--ink);background:transparent;border:0;padding:0 2px;cursor:pointer}
+.dw{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;display:flex;align-items:center;justify-content:center;z-index:2;cursor:default}
+.dw:hover{z-index:8}
+.dw:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:var(--radius-sm);background:var(--ink);color:var(--surface-000);font:500 12px/16px var(--font-mono);box-shadow:var(--shadow-float);pointer-events:none}
+.d{display:block;position:relative;box-sizing:border-box}
+.d i{display:none}
+.d-moving{width:10px;height:10px;border-radius:50%;background:var(--status-moving);box-shadow:0 0 0 1.5px var(--surface-000)}
+.d-idle{width:9px;height:9px;border-radius:2px;background:var(--status-idle);box-shadow:0 0 0 1.5px var(--surface-000)}
+.d-offline{width:10px;height:10px;border-radius:50%;border:2px solid var(--status-offline);background:var(--surface-000);box-shadow:0 0 0 1px var(--surface-000)}
+.d-maintenance{width:8px;height:8px;background:var(--status-maintenance);transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--surface-000)}
+.d-alert{width:15px;height:14px;background:var(--surface-000);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.d-alert i{display:block;position:absolute;left:3px;top:4.5px;width:9px;height:8px;background:var(--status-alert);clip-path:polygon(50% 0,100% 100%,0 100%)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="mapa" collapsed="{{yes}}"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding: 6px 12px; box-sizing: border-box; background: var(--surface-000); border-bottom: 1px solid var(--border);">
+<button type="button" class="ib" aria-pressed="{{listOpen}}" onClick="{{toggleList}}" aria-label="Lista de unidades">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"></rect><path d="M9.5 4.5v15"></path></svg>
+</button>
+<h1 class="heading-2" style="margin: 0 8px 0 4px;">Mapa en vivo</h1>
+<span class="caption" style="color: var(--ink-muted);"><span class="data" style="font-size: 12px;">2,486</span> unidades · <span class="data" style="font-size: 12px;">214</span> rutas en curso · 09:04</span>
+<div style="flex: 1;"></div>
+<a href="IA.dc.html" class="ib" style="text-decoration: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="color: var(--brand);"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg><span><span class="data" style="font-size: 12px;">6</span> anomalías IA</span></a>
+<a href="#alertas" class="ib" style="text-decoration: none;"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .5l4.6 8.7H.4z" style="fill: var(--status-alert);"></path></svg><span><span class="data" style="font-size: 12px;">37</span> alertas</span></a>
+<label class="ib" style="gap: 4px;"><span class="caption" style="color: var(--ink-muted);">Vista</span>
+<select class="mini" aria-label="Vista guardada"><option>Despacho Haina</option><option>Sala de control · noche</option><option>Solo alertas</option></select></label>
+<button type="button" class="ib" aria-pressed="{{clean}}" onClick="{{toggleClean}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<span>Solo mapa</span>
+</button>
+<a href="Rutas.dc.html" class="fl-btn fl-btn--primary fl-btn--sm" style="text-decoration: none;">Despachar ruta</a>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0;">
+<sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+<aside aria-label="Unidades" style="flex: 1 1 300px; max-width: 320px; min-width: 0; display: flex; flex-direction: column; background: var(--surface-000); border-right: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px;">
+<x-import component-from-global-scope="Flota.TextField" label="Buscar" placeholder="Placa, conductor, pedido o geocerca" icon="search"></x-import>
+<div role="group" aria-label="Filtrar por estado" style="display: flex; flex-wrap: wrap; gap: 2px;">
+<sc-for list="{{sfilters}}" as="f" hint-placeholder-count="6">
+<button type="button" class="sf" aria-pressed="{{f.on}}" aria-label="{{f.aria}}" title="{{f.aria}}" style="{{f.style}}" onClick="{{f.pick}}"><span style="{{f.glyph}}"></span>{{f.count}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--surface-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+<label class="caption" style="display: flex; align-items: center; gap: 4px; color: var(--ink-muted);">Agrupar por <select class="mini"><option>Sucursal</option><option>Cliente</option><option>Tipo</option><option>Estado</option></select></label>
+<span class="caption">Haina · <span class="data" style="font-size: 12px;">312</span></span>
+</div>
+<div style="flex: 1; overflow: auto;">
+<sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+<button type="button" class="urow" aria-pressed="{{u.sel}}" style="{{u.rowStyle}}" onClick="{{u.pick}}">
+<span style="{{u.glyph}}" aria-hidden="true"></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+<span style="display: flex; justify-content: space-between; gap: 8px;"><span class="data">{{u.plate}}</span><span class="caption" style="color: var(--ink-muted);"><span class="data" style="font-size: 12px;">{{u.speedText}}</span> · {{u.lastReport}}</span></span>
+<span class="caption" style="color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{u.sub}}</span>
+</div>
+</button>
+</sc-for>
+<p class="caption" style="margin: 0; padding: 10px 12px; color: var(--ink-muted); text-align: center;">{{shownCount}} de <span class="data" style="font-size: 12px;">{{filterTotal}}</span> · desplázate para cargar más</p>
+</div>
+</aside>
+</sc-if>
+
+<section aria-label="Mapa" style="flex: 999 1 480px; position: relative; min-height: 760px; overflow: hidden; background: var(--surface-100);">
+<svg aria-hidden="true" viewBox="0 0 1000 640" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+<rect x="0" y="0" width="1000" height="640" style="{{m.land}}"></rect>
+<path d="M40 40 C120 20 180 80 150 140 C110 190 40 150 40 40Z M760 60 C840 30 900 90 870 150 C830 200 760 160 760 60Z M250 380 C300 360 350 400 330 450 C300 480 240 450 250 380Z M820 380 C860 360 900 380 890 430 C870 460 820 440 820 380Z" style="{{m.texture}}"></path>
+<path d="M0 525 C150 545 260 560 400 552 C560 545 700 572 1000 598 L1000 640 L0 640 Z" style="{{m.water}}"></path>
+<path d="M705 0 C690 120 720 220 700 330 C690 420 712 500 705 560" style="{{m.river}}" vector-effect="non-scaling-stroke"></path>
+<path d="M0 90H1000M0 170H1000M0 410H1000M0 470H1000M120 0V530M200 0V540M300 0V550M380 0V550M500 0V550M640 0V560M780 0V575M860 0V585M940 0V590" style="{{m.minor}}" vector-effect="non-scaling-stroke"></path>
+<path d="M0 330H960M0 260H1000M420 0V520M560 0V555M0 565 C120 555 280 535 420 520M720 260 C780 300 860 340 990 560M480 545 C440 400 380 200 300 0M700 560 C800 570 900 580 1000 590" style="{{m.roadCase}}" vector-effect="non-scaling-stroke"></path>
+<path d="M0 330H960M0 260H1000M420 0V520M560 0V555M0 565 C120 555 280 535 420 520M720 260 C780 300 860 340 990 560M480 545 C440 400 380 200 300 0M700 560 C800 570 900 580 1000 590" style="{{m.road}}" vector-effect="non-scaling-stroke"></path>
+<path d="M0 330H180M720 260 C780 300 860 340 990 560M0 565 C60 560 100 558 140 555" style="{{traffic.ok}}" vector-effect="non-scaling-stroke"></path>
+<path d="M180 330H420M560 0V180M480 545 C460 460 440 380 400 260" style="{{traffic.slow}}" vector-effect="non-scaling-stroke"></path>
+<path d="M420 330H620M400 260 C380 200 340 100 300 0M560 180V330" style="{{traffic.jam}}" vector-effect="non-scaling-stroke"></path>
+<path d="{{fencesPath}}" style="fill: var(--geofence-fill); stroke: var(--geofence); stroke-width: 1.5; stroke-dasharray: 6 4;" vector-effect="non-scaling-stroke"></path>
+<path d="{{r.v1}}" style="fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 2 4;" vector-effect="non-scaling-stroke"></path>
+<path d="{{r.planned}}" style="fill: none; stroke: var(--route-planned); stroke-width: 2; stroke-dasharray: 6 4;" vector-effect="non-scaling-stroke"></path>
+<path d="{{r.done}}" style="fill: none; stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round;" vector-effect="non-scaling-stroke"></path>
+<path d="{{r.dev}}" style="fill: none; stroke: var(--status-alert); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round;" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div aria-hidden="true" style="{{labelStyle}}">
+<span class="caption" style="position: absolute; left: 2%; top: 49%;">Av. 27 de Febrero</span>
+<span class="caption" style="position: absolute; left: 2%; top: 38%;">Av. John F. Kennedy</span>
+<span class="caption" style="position: absolute; left: 57%; top: 4%;">Av. Máximo Gómez</span>
+<span class="caption" style="position: absolute; left: 33%; top: 12%;">Autopista Duarte</span>
+<span class="caption" style="position: absolute; left: 44%; top: 92%;">Mar Caribe</span>
+</div>
+<sc-for list="{{fenceLabels}}" as="f" hint-placeholder-count="4">
+<span class="caption" style="{{f.style}}">{{f.name}}</span>
+</sc-for>
+<sc-for list="{{clusters}}" as="c" hint-placeholder-count="0">
+<div style="{{c.pos}}">
+<x-import component-from-global-scope="Flota.ClusterMarker" count="{{c.count}}" has-alert="{{c.alert}}"></x-import>
+</div>
+</sc-for>
+<sc-for list="{{stops}}" as="s" hint-placeholder-count="5">
+<span class="data" aria-label="{{s.aria}}" style="{{s.style}}">{{s.n}}</span>
+</sc-for>
+<sc-for list="{{markers}}" as="mk" hint-placeholder-count="8">
+<div style="{{mk.pos}}">
+<x-import component-from-global-scope="Flota.VehicleMarker" status="{{mk.status}}" plate="{{mk.label}}" heading="{{mk.heading}}" selected="{{mk.sel}}" show-label="{{mk.showLabel}}" on-click="{{mk.pick}}"></x-import>
+</div>
+</sc-for>
+
+<sc-if value="{{showControls}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 6;">
+<div role="toolbar" aria-label="Mapa" aria-orientation="vertical" style="display: flex; flex-direction: column; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-float); overflow: hidden;">
+<button type="button" class="tb" aria-label="Capas" title="Capas" aria-expanded="{{pop.capas}}" onClick="{{open.capas}}"><x-import component-from-global-scope="Flota.Icon" name="layers" size="{{twenty}}"></x-import></button>
+<button type="button" class="tb" aria-label="Tipo de mapa" title="Tipo de mapa" aria-expanded="{{pop.base}}" onClick="{{open.base}}"><x-import component-from-global-scope="Flota.Icon" name="map" size="{{twenty}}"></x-import></button>
+<button type="button" class="tb" aria-label="Ajustes del mapa" title="Ajustes del mapa" aria-expanded="{{pop.ajustes}}" onClick="{{open.ajustes}}"><x-import component-from-global-scope="Flota.Icon" name="settings" size="{{twenty}}"></x-import></button>
+<button type="button" class="tb" aria-label="Leyenda" title="Leyenda" aria-expanded="{{pop.leyenda}}" onClick="{{open.leyenda}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="7" r="1.5"></circle><circle cx="5.5" cy="12" r="1.5"></circle><circle cx="5.5" cy="17" r="1.5"></circle><path d="M10 7h9M10 12h9M10 17h9"></path></svg></button>
+</div>
+<div role="toolbar" aria-label="Herramientas" aria-orientation="vertical" style="display: flex; flex-direction: column; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-float); overflow: hidden;">
+<button type="button" class="tb" aria-label="Medir distancia" title="Medir distancia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"></path><path d="M7 13l2 2M10 10l2 2M13 7l2 2"></path></svg></button>
+<button type="button" class="tb" aria-label="Dibujar geocerca" title="Dibujar geocerca"><x-import component-from-global-scope="Flota.Icon" name="geofence" size="{{twenty}}"></x-import></button>
+</div>
+</div>
+
+<sc-if value="{{pop.any}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 12px; right: 60px; z-index: 7;">
+<sc-if value="{{pop.capas}}" hint-placeholder-val="{{ false }}">
+<div class="pop" role="dialog" aria-label="Capas">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 8px 16px;"><h2>Capas</h2><button type="button" class="ib" aria-label="Cerrar" onClick="{{closePop}}"><x-import component-from-global-scope="Flota.Icon" name="close" size="{{sixteen}}"></x-import></button></div>
+<div class="psec"><span class="cap">Unidades</span>
+<label class="row"><span class="t">Rastro últimos 30 min</span><input class="sw" type="checkbox" role="switch" checked="{{L.trail}}" onChange="{{T.trail}}"></label>
+</div>
+<div class="psec"><span class="cap">Geocercas</span>
+<label class="row"><span class="t">Mostrar geocercas</span><span class="n">1,312</span><input class="sw" type="checkbox" role="switch" checked="{{L.fences}}" onChange="{{T.fences}}"></label>
+<label class="row"><span class="t">Nombres</span><input class="sw" type="checkbox" role="switch" checked="{{L.fenceNames}}" onChange="{{T.fenceNames}}"></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px;">
+<sc-for list="{{fenceTypes}}" as="ft" hint-placeholder-count="6">
+<button type="button" class="tchip" aria-pressed="{{ft.on}}" onClick="{{ft.toggle}}"><span>{{ft.label}}</span><span class="data" style="font-size: 11px; color: var(--ink-muted);">{{ft.count}}</span></button>
+</sc-for>
+</div>
+</div>
+<div class="psec"><span class="cap">Rutas</span>
+<label class="row"><span class="t">Ruta de la unidad seleccionada</span><input class="sw" type="checkbox" role="switch" checked="{{L.route}}" onChange="{{T.route}}"></label>
+<label class="row"><span class="t">Paradas y pedidos</span><input class="sw" type="checkbox" role="switch" checked="{{L.stops}}" onChange="{{T.stops}}"></label>
+<label class="row"><span class="t">Plan original</span><input class="sw" type="checkbox" role="switch" checked="{{L.v1}}" onChange="{{T.v1}}"></label>
+<label class="row"><span class="t">Todas las rutas en curso</span><span class="n">214</span><input class="sw" type="checkbox" role="switch" checked="{{L.allRoutes}}" onChange="{{T.allRoutes}}"></label>
+</div>
+<div class="psec"><span class="cap">Datos externos</span>
+<label class="row"><span class="t">Tráfico en vivo</span><input class="sw" type="checkbox" role="switch" checked="{{L.traffic}}" onChange="{{T.traffic}}"></label>
+<label class="row"><span class="t">Cierres viales</span><input class="sw" type="checkbox" role="switch" checked="{{L.closures}}" onChange="{{T.closures}}"></label>
+<label class="row"><span class="t">Clima</span><input class="sw" type="checkbox" role="switch" checked="{{L.weather}}" onChange="{{T.weather}}"></label>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pop.base}}" hint-placeholder-val="{{ false }}">
+<div class="pop" role="dialog" aria-label="Tipo de mapa" style="width: 248px;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 8px 16px;"><h2>Tipo de mapa</h2><button type="button" class="ib" aria-label="Cerrar" onClick="{{closePop}}"><x-import component-from-global-scope="Flota.Icon" name="close" size="{{sixteen}}"></x-import></button></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 12px 12px;">
+<sc-for list="{{baseMaps}}" as="b" hint-placeholder-count="4">
+<button type="button" class="tile" aria-pressed="{{b.on}}" onClick="{{b.pick}}"><span aria-hidden="true" style="{{b.thumb}}"></span>{{b.label}}</button>
+</sc-for>
+</div>
+<div class="psec">
+<label class="row"><span class="t">Tráfico en vivo</span><input class="sw" type="checkbox" role="switch" checked="{{L.traffic}}" onChange="{{T.traffic}}"></label>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pop.ajustes}}" hint-placeholder-val="{{ false }}">
+<div class="pop" role="dialog" aria-label="Ajustes del mapa">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 8px 16px;"><h2>Ajustes del mapa</h2><button type="button" class="ib" aria-label="Cerrar" onClick="{{closePop}}"><x-import component-from-global-scope="Flota.Icon" name="close" size="{{sixteen}}"></x-import></button></div>
+<div class="psec"><span class="cap">Agrupación</span>
+<label class="row"><span class="t">Agrupar vehículos cercanos</span><input class="sw" type="checkbox" role="switch" checked="{{S.cluster}}" onChange="{{TS.cluster}}"></label>
+<span class="caption" style="color: var(--ink-muted); margin: -2px 0 6px;">Apagado: se muestra cada unidad con su marcador.</span>
+<div style="{{radiusStyle}}">
+<span class="caption" style="color: var(--ink-muted);">Radio de agrupación</span>
+<div class="seg" role="group" aria-label="Radio de agrupación" style="margin-top: 4px;">
+<sc-for list="{{radii}}" as="rd" hint-placeholder-count="3"><button type="button" aria-pressed="{{rd.on}}" onClick="{{rd.pick}}" disabled="{{rd.disabled}}">{{rd.label}}</button></sc-for>
+</div>
+</div>
+</div>
+<div class="psec"><span class="cap">Unidades</span>
+<span class="caption" style="color: var(--ink-muted); margin-top: 2px;">Etiqueta</span>
+<div class="seg" role="group" aria-label="Etiqueta de unidad" style="margin: 4px 0 6px;">
+<sc-for list="{{labelOpts}}" as="lo" hint-placeholder-count="3"><button type="button" aria-pressed="{{lo.on}}" onClick="{{lo.pick}}">{{lo.label}}</button></sc-for>
+</div>
+<label class="row"><span class="t">Mostrar rumbo</span><input class="sw" type="checkbox" role="switch" checked="{{S.heading}}" onChange="{{TS.heading}}"></label>
+<label class="row"><span class="t">Seguir unidad seleccionada</span><input class="sw" type="checkbox" role="switch" checked="{{S.follow}}" onChange="{{TS.follow}}"></label>
+</div>
+<div class="psec"><span class="cap">Interfaz</span>
+<label class="row"><span class="t">Tarjeta de unidad seleccionada</span><input class="sw" type="checkbox" role="switch" checked="{{S.card}}" onChange="{{TS.card}}"></label>
+<label class="row"><span class="t">Barra de estado</span><input class="sw" type="checkbox" role="switch" checked="{{S.status}}" onChange="{{TS.status}}"></label>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pop.leyenda}}" hint-placeholder-val="{{ false }}">
+<div class="pop" role="dialog" aria-label="Leyenda" style="width: 260px;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 8px 16px;"><h2>Leyenda</h2><button type="button" class="ib" aria-label="Cerrar" onClick="{{closePop}}"><x-import component-from-global-scope="Flota.Icon" name="close" size="{{sixteen}}"></x-import></button></div>
+<div class="psec"><span class="cap">Unidades</span>
+<sc-for list="{{legendUnits}}" as="lu" hint-placeholder-count="5"><span class="row" style="cursor: default;"><span style="{{lu.glyph}}" aria-hidden="true"></span><span class="t">{{lu.label}}</span></span></sc-for>
+</div>
+<div class="psec"><span class="cap">Ruta</span>
+<span class="row" style="cursor: default;"><span style="width: 20px; height: 4px; border-radius: 2px; background: var(--accent);"></span><span class="t">Recorrido</span></span>
+<span class="row" style="cursor: default;"><span style="width: 20px; border-top: 2px dashed var(--route-planned);"></span><span class="t">Planificado</span></span>
+<span class="row" style="cursor: default;"><span style="width: 20px; height: 4px; border-radius: 2px; background: var(--status-alert);"></span><span class="t">Desvío</span></span>
+<span class="row" style="cursor: default; color: var(--geofence);"><x-import component-from-global-scope="Flota.Icon" name="geofence" size="{{sixteen}}"></x-import><span class="t" style="color: var(--ink);">Geocerca</span></span>
+</div>
+<div class="psec"><span class="cap">Pedidos</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px;">
+<dc-import name="EstadoPedido" estado="ejecucion" hint-size="100px,22px"></dc-import>
+<dc-import name="EstadoPedido" estado="ruta" hint-size="80px,22px"></dc-import>
+<dc-import name="EstadoPedido" estado="geocerca" hint-size="100px,22px"></dc-import>
+<dc-import name="EstadoPedido" estado="salio" hint-size="150px,22px"></dc-import>
+<dc-import name="EstadoPedido" estado="entregado" hint-size="90px,22px"></dc-import>
+<dc-import name="EstadoPedido" estado="parcial" hint-size="120px,22px"></dc-import>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div role="group" aria-label="Zoom" style="position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-float); overflow: hidden; z-index: 5;">
+<button type="button" class="tb" aria-label="Acercar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button type="button" class="tb" aria-label="Alejar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button type="button" class="tb" aria-label="Encuadrar toda la flota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path></svg></button>
+</div>
+
+<sc-if value="{{showCard}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 12px; bottom: 12px; width: 348px; max-width: calc(100% - 80px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 16px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); z-index: 5;">
+<div style="display: flex; align-items: center; gap: 8px;">
+<span class="data" style="font-size: 15px;">{{sel.plate}}</span>
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{sel.status}}" size="sm"></x-import>
+<span class="caption" style="color: var(--ink-muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{sel.driverName}}</span>
+<button type="button" class="ib" style="min-width: 28px; height: 28px; padding: 0;" aria-label="Minimizar" onClick="{{minCard}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<sc-if value="{{hasRoute}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; gap: 8px;" class="caption">
+<span><span class="data" style="font-size: 12px;">R-2611</span> · Haina → Zona Franca</span>
+<span>ETA <span class="data" style="font-size: 12px;">09:34</span> <span style="color: var(--status-idle);">+14 min</span></span>
+</div>
+<div role="img" aria-label="{{ordersAria}}" style="display: flex; gap: 3px;">
+<sc-for list="{{orderSegs}}" as="os" hint-placeholder-count="5"><span style="{{os}}"></span></sc-for>
+</div>
+<span class="caption" style="color: var(--ink-muted);">2 de 5 pedidos entregados · 71% de la carga</span>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-md); background: var(--surface-100);">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<span class="caption" style="color: var(--ink-muted);">Próximo · ETA <span class="data" style="font-size: 12px;">09:16</span> · 2.1 km</span>
+<span class="body-strong" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="data">P-10482</span> Ferretería Ochoa</span>
+</div>
+<dc-import name="EstadoPedido" estado="ruta" hint-size="80px,22px"></dc-import>
+</div>
+<div style="display: flex; gap: 8px; justify-content: flex-end;">
+<button type="button" class="ib" aria-pressed="{{S.follow}}" onClick="{{TS.follow}}">Seguir</button>
+<a href="RutaDetalle.dc.html" class="fl-btn fl-btn--primary fl-btn--sm" style="text-decoration: none;">Ver ruta y pedidos</a>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{noRoute}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<span class="caption" style="color: var(--ink-muted);">{{sel.type}} · {{sel.trailerText}} · {{sel.lastReport}}</span>
+<span class="caption">{{sel.note}}</span>
+<div style="display: flex; gap: 8px; justify-content: flex-end;">
+<a href="Vehiculos.dc.html" class="fl-btn fl-btn--ghost fl-btn--sm" style="text-decoration: none;">Ver ficha</a>
+<a href="Rutas.dc.html" class="fl-btn fl-btn--primary fl-btn--sm" style="text-decoration: none;">Asignar ruta</a>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{showCardPill}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="ib" onClick="{{maxCard}}" style="position: absolute; left: 12px; bottom: 12px; height: 36px; padding: 0 12px; background: var(--surface-000); border: 1px solid var(--border); box-shadow: var(--shadow-float); z-index: 5;"><span class="data">{{sel.plate}}</span><span class="caption" style="color: var(--ink-muted);">{{sel.pill}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+</sc-if>
+<sc-if value="{{showStatus}}" hint-placeholder-val="{{ true }}">
+<span class="caption" style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--surface-000) 85%, transparent); color: var(--ink-muted); white-space: nowrap; z-index: 4;">{{statusText}}</span>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{clean}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="ib" onClick="{{toggleClean}}" style="position: absolute; top: 12px; right: 12px; height: 36px; padding: 0 12px; background: var(--surface-000); border: 1px solid var(--border); box-shadow: var(--shadow-float); z-index: 6;">Mostrar controles</button>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selected: '1', filter: 'all', base: 'mapa', pop: null, listOpen: true, clean: false, cardMin: false,
+      L: { trail: false, fences: true, fenceNames: true, route: true, stops: true, v1: false, allRoutes: false, traffic: false, closures: true, weather: false },
+      S: { cluster: false, radius: '60', label: 'placa', heading: true, follow: false, card: true, status: true },
+      ft: { clientes: true, bodegas: true, puertos: true, restringidas: true, talleres: false, peajes: false }
+    };
+  }
+  renderVals() {
+    var self = this, st = this.state, L = st.L, S = st.S;
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var BASES = {
+      mapa: { land: 'fill: var(--surface-100);', texture: 'display: none;', water: 'fill: color-mix(in srgb, var(--status-maintenance) 14%, var(--surface-100));', river: 'fill: none; stroke: color-mix(in srgb, var(--status-maintenance) 22%, var(--surface-100)); stroke-width: 14;', minor: 'fill: none; stroke: var(--surface-200); stroke-width: 1.5;', roadCase: 'fill: none; stroke: var(--border); stroke-width: 9;', road: 'fill: none; stroke: var(--surface-000); stroke-width: 6;', label: 'var(--ink-muted)', shadow: 'none', thumb: 'background: linear-gradient(0deg, transparent 45%, #ffffff 45%, #ffffff 55%, transparent 55%), linear-gradient(90deg, transparent 45%, #ffffff 45%, #ffffff 55%, transparent 55%), #e6eae8;' },
+      satelite: { land: 'fill: #3c4a37;', texture: 'fill: #4a5a40;', water: 'fill: #1c3742;', river: 'fill: none; stroke: #23434f; stroke-width: 14;', minor: 'fill: none; stroke: #59614f; stroke-width: 1.5;', roadCase: 'fill: none; stroke: #2a3026; stroke-width: 8;', road: 'fill: none; stroke: #a19d88; stroke-width: 4;', label: '#f4f4ef', shadow: '0 1px 2px rgba(0,0,0,0.8)', thumb: 'background: radial-gradient(circle at 30% 30%, #56664a 0 20%, transparent 21%), linear-gradient(90deg, transparent 47%, #a19d88 47%, #a19d88 53%, transparent 53%), #3c4a37;' },
+      relieve: { land: 'fill: #eceee1;', texture: 'fill: none; stroke: #cfd3bb; stroke-width: 1;', water: 'fill: #cde0e6;', river: 'fill: none; stroke: #b9d3dc; stroke-width: 12;', minor: 'fill: none; stroke: #e0e2d2; stroke-width: 1.5;', roadCase: 'fill: none; stroke: #c4c1ae; stroke-width: 8;', road: 'fill: none; stroke: #fbfbf6; stroke-width: 5;', label: '#4f5a50', shadow: 'none', thumb: 'background: repeating-radial-gradient(circle at 40% 60%, #eceee1 0 5px, #cfd3bb 5px 6px);' },
+      noche: { land: 'fill: #0f1416;', texture: 'display: none;', water: 'fill: #0b1d25;', river: 'fill: none; stroke: #10303b; stroke-width: 14;', minor: 'fill: none; stroke: #182022; stroke-width: 1.5;', roadCase: 'fill: none; stroke: #0a0e0f; stroke-width: 9;', road: 'fill: none; stroke: #2b3739; stroke-width: 6;', label: '#9aa8a4', shadow: 'none', thumb: 'background: linear-gradient(0deg, transparent 45%, #2b3739 45%, #2b3739 55%, transparent 55%), linear-gradient(90deg, transparent 45%, #2b3739 45%, #2b3739 55%, transparent 55%), #0f1416;' }
+    };
+    var b = BASES[st.base];
+    var GLYPH = {
+      moving: 'width: 10px; height: 10px; border-radius: 50%; background: var(--status-moving);',
+      idle: 'width: 9px; height: 9px; border-radius: 2px; background: var(--status-idle);',
+      offline: 'width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--status-offline);',
+      alert: 'width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--status-alert);',
+      maintenance: 'width: 9px; height: 9px; background: var(--status-maintenance); transform: rotate(45deg);'
+    };
+    var UNITS = [
+      { id: '1', plate: 'L-482915', type: 'Cabezote', trailer: 'R-01244', driver: 'Ramón Peña', status: 'moving', speed: 38, lastReport: 'hace 10 s', x: 68, y: 40.6, heading: 90, route: true, sub: 'R-2611 · P-10482 en ruta' },
+      { id: '3', plate: 'L-274410', type: 'Camión 10 ton', trailer: 'R-00987', driver: 'Carlos Rosario', status: 'alert', speed: 104, lastReport: 'hace 10 s', x: 82, y: 28, heading: 50, sub: 'Exceso de velocidad · R-2604' },
+      { id: '4', plate: 'L-390021', type: 'Cabezote', trailer: 'R-01302', driver: 'Juan Encarnación', status: 'moving', speed: 58, lastReport: 'hace 1 min', x: 48, y: 51.6, heading: 270, sub: 'R-2615 · P-10477 en ruta' },
+      { id: '7', plate: 'L-330114', type: 'Camión 5 ton', driver: 'Pedro Guzmán', status: 'moving', speed: 41, lastReport: 'hace 20 s', x: 56, y: 76, heading: 180, sub: 'R-2617 · P-10490 en geocerca' },
+      { id: '2', plate: 'L-118377', type: 'Camión 5 ton', driver: 'Luis Almonte', status: 'idle', speed: 0, lastReport: 'hace 2 min', x: 35, y: 51.6, heading: 0, sub: 'Luis Almonte · sin ruta' },
+      { id: '8', plate: 'L-412987', type: 'Cabezote', trailer: 'R-01118', driver: 'Miguel Batista', status: 'idle', speed: 0, lastReport: 'hace 5 min', x: 14, y: 89, heading: 0, sub: 'Descanso obligatorio' },
+      { id: '5', plate: 'L-205566', type: 'Liviano', driver: 'Ana Mejía', status: 'offline', speed: null, lastReport: 'hace 47 min', x: 27, y: 30, heading: 0, sub: 'Sin señal desde 08:17' },
+      { id: '6', plate: 'L-551208', type: 'Cabezote', status: 'maintenance', speed: null, lastReport: 'hace 3 h', x: 30, y: 80, heading: 0, sub: 'Taller Haina · frenos' }
+    ];
+    var TOTALS = { all: 2486, moving: 1742, idle: 386, offline: 214, alert: 37, maintenance: 107 };
+    var LBL = { all: 'Todas', moving: 'En movimiento', idle: 'Detenido', offline: 'Sin señal', alert: 'Alerta', maintenance: 'Mantenimiento' };
+    var FENCES = [
+      { type: 'puertos', name: 'Puerto de Haina', pts: [[40,535],[120,520],[200,522],[212,618],[48,630]], lx: 5, ly: 84 },
+      { type: 'bodegas', name: 'Zona Franca Las Américas', pts: [[895,470],[990,478],[992,560],[948,566],[900,556]], lx: 82, ly: 69 },
+      { type: 'clientes', name: 'Almacén Av. Kennedy', pts: [[598,238],[646,236],[650,282],[600,284]], lx: 60, ly: 45 },
+      { type: 'clientes', name: 'Ferretería Ochoa', pts: [[748,276],[784,274],[786,306],[750,308]], lx: 75, ly: 49 },
+      { type: 'clientes', name: 'Distribuidora Caribe', pts: [[400,430],[442,428],[446,462],[402,464]], lx: 44, ly: 66 },
+      { type: 'bodegas', name: 'CD Herrera', pts: [[50,300],[110,296],[118,350],[56,356]], lx: 2, ly: 56 },
+      { type: 'clientes', pts: [[300,200],[332,198],[336,228],[302,230]] },
+      { type: 'clientes', pts: [[470,120],[500,116],[506,146],[472,150]] },
+      { type: 'restringidas', name: 'Zona Colonial · sin pesados', pts: [[640,430],[700,420],[712,480],[670,500],[632,474]], lx: 63, ly: 79 },
+      { type: 'talleres', pts: [[270,490],[320,486],[324,520],[272,524]] },
+      { type: 'peajes', pts: [[330,20],[362,18],[366,44],[332,46]] }
+    ];
+    var FT = [ ['clientes', 'Clientes', '864'], ['bodegas', 'Bodegas y CD', '212'], ['puertos', 'Puertos', '18'], ['restringidas', 'Restringidas', '96'], ['talleres', 'Talleres', '41'], ['peajes', 'Peajes', '81'] ];
+    var tg = function (obj, k) { return function () { var n = Object.assign({}, self.state[obj]); n[k] = !n[k]; var u = {}; u[obj] = n; self.setState(u); }; };
+    var T = {}; Object.keys(L).forEach(function (k) { T[k] = tg('L', k); });
+    var TS = {}; Object.keys(S).forEach(function (k) { TS[k] = tg('S', k); });
+    var setS = function (k, v) { return function () { var n = Object.assign({}, self.state.S); n[k] = v; self.setState({ S: n }); }; };
+    var pops = ['capas', 'base', 'ajustes', 'leyenda'];
+    var open = {}; pops.forEach(function (p) { open[p] = function () { self.setState({ pop: self.state.pop === p ? null : p }); }; });
+    var pop = { any: !!st.pop && !st.clean }; pops.forEach(function (p) { pop[p] = st.pop === p; });
+    var filter = st.filter, selId = st.selected;
+    var shown = UNITS.filter(function (u) { return filter === 'all' || u.status === filter; });
+    var vis = FENCES.filter(function (f) { return L.fences && st.ft[f.type]; });
+    var su = UNITS.filter(function (u) { return u.id === selId; })[0] || UNITS[0];
+    var hasR = !!su.route;
+    var showR = hasR && L.route;
+    var CLUSTERS = [ [8, 14, 412, false], [24, 9, 186, true], [44, 8, 95, false], [92, 14, 143, false], [90, 42, 61, true], [8, 52, 228, false], [36, 70, 37, false], [76, 70, 44, false], [62, 18, 33, false] ];
+    var ORD = [ ['entregado', 'var(--status-moving)'], ['parcial', 'var(--status-moving)'], ['ruta', 'var(--accent)'], ['ejecucion', 'var(--brand-soft)'], ['ejecucion', 'var(--brand-soft)'] ];
+    var STOPS = [ [420, 445, 1, 'entregado', 'Distribuidora Caribe'], [620, 260, 2, 'parcial', 'Almacén Av. Kennedy'], [765, 291, 3, 'ruta', 'Ferretería Ochoa'], [945, 515, 4, 'ejecucion', 'Zona Franca Las Américas'] ];
+    var stopStyle = function (s) {
+      if (s === 'entregado' || s === 'parcial') return 'background: var(--status-moving); color: var(--on-status); border: 2px solid var(--surface-000);';
+      if (s === 'ruta') return 'background: var(--accent); color: #14191a; border: 2px solid var(--surface-000);';
+      return 'background: var(--surface-000); color: var(--ink); border: 2px solid var(--ink);';
+    };
+    var labelFor = function (u) { return S.label === 'conductor' ? (u.driver || u.plate) : u.plate; };
+    return {
+      theme: this.props.theme ?? 'light',
+      yes: true, twenty: 20, sixteen: 16,
+      nav: NAV,
+      listOpen: st.listOpen, clean: st.clean,
+      showList: st.listOpen && !st.clean,
+      showControls: !st.clean,
+      toggleList: function () { self.setState({ listOpen: !self.state.listOpen, clean: false }); },
+      toggleClean: function () { self.setState({ clean: !self.state.clean, pop: null }); },
+      sfilters: ['all', 'moving', 'idle', 'offline', 'alert', 'maintenance'].map(function (k) {
+        var on = filter === k;
+        return { on: on, count: k === 'all' ? 'Todas ' + TOTALS.all.toLocaleString('en-US') : TOTALS[k].toLocaleString('en-US'),
+          aria: LBL[k] + ': ' + TOTALS[k].toLocaleString('en-US'),
+          glyph: k === 'all' ? 'display: none;' : GLYPH[k] + ' display: inline-block;',
+          style: on ? 'background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand);' : '',
+          pick: function () { self.setState({ filter: k }); } };
+      }),
+      units: shown.map(function (u) {
+        var sel = u.id === selId;
+        return Object.assign({}, u, { sel: sel, glyph: GLYPH[u.status] + ' flex: none;',
+          rowStyle: sel ? 'background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand);' : '',
+          speedText: u.speed == null ? '—' : u.speed + ' km/h',
+          pick: function () { self.setState({ selected: u.id, cardMin: false }); } });
+      }),
+      shownCount: shown.length,
+      filterTotal: TOTALS[filter].toLocaleString('en-US'),
+      m: b,
+      labelStyle: 'position: absolute; inset: 0; pointer-events: none; color: ' + b.label + '; text-shadow: ' + b.shadow + ';',
+      traffic: {
+        ok: L.traffic ? 'fill: none; stroke: #2f9e5a; stroke-width: 3;' : 'display: none;',
+        slow: L.traffic ? 'fill: none; stroke: #e39b17; stroke-width: 3;' : 'display: none;',
+        jam: L.traffic ? 'fill: none; stroke: #c9302c; stroke-width: 3;' : 'display: none;'
+      },
+      fencesPath: vis.map(function (f) { return 'M' + f.pts.map(function (p) { return p.join(' '); }).join(' L') + ' Z'; }).join(' '),
+      fenceLabels: L.fenceNames ? vis.filter(function (f) { return f.name; }).map(function (f) { return { name: f.name, style: 'position: absolute; left: ' + f.lx + '%; top: ' + f.ly + '%; padding: 1px 6px; background: color-mix(in srgb, var(--surface-000) 88%, transparent); border-radius: var(--radius-sm); color: var(--geofence); font-weight: 600; z-index: 1; white-space: nowrap;' }; }) : [],
+      fenceTypes: FT.map(function (t) { return { label: t[1], count: t[2], on: st.ft[t[0]], toggle: function () { var n = Object.assign({}, self.state.ft); n[t[0]] = !n[t[0]]; self.setState({ ft: n }); } }; }),
+      clusters: S.cluster ? CLUSTERS.map(function (c) { return { count: c[2], alert: c[3], pos: 'position: absolute; left: ' + c[0] + '%; top: ' + c[1] + '%; transform: translate(-50%, -50%); z-index: 2;' }; }) : [],
+      markers: UNITS.map(function (u) {
+        var sel = u.id === selId;
+        return { status: u.status, label: labelFor(u), heading: S.heading ? u.heading : undefined, sel: sel, showLabel: S.label !== 'ninguna' || sel,
+          pos: 'position: absolute; left: ' + u.x + '%; top: ' + u.y + '%; transform: translate(-50%, -14px); z-index: ' + (sel ? 4 : 3) + ';',
+          pick: function () { self.setState({ selected: u.id, cardMin: false }); } };
+      }),
+      r: { done: showR ? 'M120 575 C200 560 320 535 420 520 L420 410 M560 260 L680 260' : '', dev: showR ? 'M420 410 L560 410 L560 260' : '',
+        planned: showR ? 'M420 410 L420 260 L560 260 M680 260 L720 260 C780 300 860 340 945 515' : '', v1: showR && L.v1 ? 'M420 330 L620 330 L620 260' : '' },
+      stops: showR && L.stops ? STOPS.map(function (s) { return { n: s[2], aria: 'Parada ' + s[2] + ', ' + s[4], style: 'position: absolute; left: ' + (s[0] / 10) + '%; top: ' + (s[1] / 6.4) + '%; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; box-sizing: border-box; border-radius: 50%; font-size: 11px; z-index: 3; box-shadow: var(--shadow-float); ' + stopStyle(s[3]) }; }) : [],
+      L: L, T: T, S: S, TS: TS, pop: pop, open: open,
+      closePop: function () { self.setState({ pop: null }); },
+      baseMaps: [ ['mapa', 'Mapa'], ['satelite', 'Satélite'], ['relieve', 'Relieve'], ['noche', 'Noche'] ].map(function (x) {
+        return { label: x[1], on: st.base === x[0], thumb: 'display: block; height: 56px; border-radius: var(--radius-sm); ' + BASES[x[0]].thumb, pick: function () { self.setState({ base: x[0] }); } };
+      }),
+      radiusStyle: S.cluster ? '' : 'opacity: 0.45;',
+      radii: ['40', '60', '80'].map(function (v) { return { label: v + ' px', on: S.radius === v, disabled: !S.cluster, pick: setS('radius', v) }; }),
+      labelOpts: [ ['placa', 'Placa'], ['conductor', 'Conductor'], ['ninguna', 'Ninguna'] ].map(function (o) { return { label: o[1], on: S.label === o[0], pick: setS('label', o[0]) }; }),
+      legendUnits: ['moving', 'idle', 'offline', 'alert', 'maintenance'].map(function (k) { return { label: LBL[k], glyph: GLYPH[k] + ' display: inline-block; flex: none; margin: 0 5px;' }; }),
+      showCard: !st.clean && S.card && !st.cardMin,
+      showCardPill: !st.clean && S.card && st.cardMin,
+      minCard: function () { self.setState({ cardMin: true }); },
+      maxCard: function () { self.setState({ cardMin: false }); },
+      hasRoute: hasR, noRoute: !hasR,
+      orderSegs: ORD.map(function (o) { return 'flex: 1; height: 6px; border-radius: 3px; background: ' + o[1] + ';' + (o[0] === 'ejecucion' ? ' box-shadow: inset 0 0 0 1px var(--brand);' : ''); }),
+      ordersAria: 'Pedidos: 1 entregado, 1 entrega parcial, 1 en ruta, 2 en ejecución',
+      showStatus: !st.clean && S.status,
+      statusText: S.cluster ? 'En vista: 1,247 unidades en 9 grupos · ' + vis.length + ' geocercas · zoom 12' : 'En vista: 1,247 unidades · ' + vis.length + ' geocercas · zoom 12',
+      sel: Object.assign({}, su, { driverName: su.driver || 'Sin conductor', trailerText: su.trailer || 'Sin remolque',
+        pill: hasR ? 'R-2611 · 2/5 pedidos' : su.sub,
+        note: { idle: 'Detenido con motor encendido. Si pasa de 15 min se genera una alerta de ralentí.', offline: 'No reporta desde las 08:17. Revisa el equipo GPS o llama al conductor.', maintenance: 'En taller: cambio de frenos. Salida estimada 1 dic 2026.', moving: 'En ruta sin pedidos asignados.', alert: 'Exceso de velocidad en Autopista Duarte. Llama al conductor.' }[su.status] })
+    };
+  }
+}
+</script>
+</body>
+</html>

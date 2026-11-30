@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Remolques — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="remolques"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h1 class="heading-1" style="margin: 0;">Remolques</h1>
+<span class="body" style="color: var(--ink-muted);">Trailers, furgones y plataformas · <span class="data">1,412</span> enganchados, <span class="data">492</span> disponibles</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary">Exportar</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="primary">Nuevo remolque</x-import>
+</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;">
+<x-import component-from-global-scope="Flota.TextField" label="Buscar" placeholder="Placa o nº económico" icon="search" style="flex: 1 1 280px; max-width: 360px;"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Tipo" placeholder="Todos los tipos" options="{{types}}" style="flex: 0 1 200px;"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Enganche" placeholder="Todos" options="{{hitch}}" style="flex: 0 1 200px;"></x-import>
+</div>
+<div class="fl-table-wrap" style="overflow-x: auto;">
+<table class="fl-table" style="min-width: 900px;">
+<thead>
+<tr>
+<th>Remolque</th>
+<th>Tipo</th>
+<th class="is-num">Capacidad</th>
+<th class="is-num">Ejes</th>
+<th>Enganchado a</th>
+<th>Ubicación</th>
+<th>Documentos</th>
+<th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Acciones</span></th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<tr>
+<td><div class="fl-cell-stack"><span class="fl-data">{{r.plate}}</span><span class="fl-muted">Nº {{r.eco}}</span></div></td>
+<td>{{r.type}}</td>
+<td class="is-num"><span class="fl-data">{{r.cap}}</span></td>
+<td class="is-num"><span class="fl-data">{{r.axles}}</span></td>
+<td>
+<sc-if value="{{r.isHooked}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px;"><span class="fl-data">{{r.unit}}</span><x-import component-from-global-scope="Flota.StatusBadge" status="{{r.unitStatus}}" size="sm"></x-import></div>
+</sc-if>
+<sc-if value="{{r.isFree}}" hint-placeholder-val="{{ false }}">
+<span class="fl-muted">Sin enganche</span>
+</sc-if>
+</td>
+<td>{{r.place}}</td>
+<td>
+<sc-if value="{{r.docWarn}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{r.docStatus}}" label="{{r.doc}}" size="sm"></x-import>
+</sc-if>
+<sc-if value="{{r.docOk}}" hint-placeholder-val="{{ true }}">
+<span class="fl-muted">{{r.doc}}</span>
+</sc-if>
+</td>
+<td style="text-align: right;">
+<sc-if value="{{r.isFree}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Enganchar</x-import>
+</sc-if>
+<sc-if value="{{r.isHooked}}" hint-placeholder-val="{{ true }}">
+<x-import component-from-global-scope="Flota.Button" variant="ghost" size="sm">Desenganchar</x-import>
+</sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<span class="caption" style="color: var(--ink-muted);">Mostrando <span class="data" style="font-size: 12px;">1–6</span> de <span class="data" style="font-size: 12px;">1,904</span> · 50 por página</span>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm" disabled="{{yes}}">Anterior</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Siguiente</x-import>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var ROWS = [
+      { plate: 'R-01244', eco: 'F-031', type: 'Furgón seco 53 pies', cap: '30 ton', axles: 2, unit: 'L-482915', unitStatus: 'moving', place: 'En ruta R-2611', doc: 'Vigente', docStatus: 'ok' },
+      { plate: 'R-00987', eco: 'P-012', type: 'Plataforma 40 pies', cap: '28 ton', axles: 2, unit: 'L-274410', unitStatus: 'alert', place: 'En ruta R-2604', doc: 'Vence en 8 días', docStatus: 'idle' },
+      { plate: 'R-01302', eco: 'R-004', type: 'Refrigerado 48 pies', cap: '25 ton', axles: 2, unit: 'L-390021', unitStatus: 'moving', place: 'En ruta R-2615', doc: 'Vigente', docStatus: 'ok' },
+      { plate: 'R-01118', eco: 'F-027', type: 'Furgón seco 53 pies', cap: '30 ton', axles: 2, unit: 'L-412987', unitStatus: 'idle', place: 'Puerto de Haina', doc: 'Vigente', docStatus: 'ok' },
+      { plate: 'R-00752', eco: 'C-002', type: 'Cama baja', cap: '45 ton', axles: 3, unit: '', place: 'Patio CD Herrera', doc: 'Vigente', docStatus: 'ok' },
+      { plate: 'R-01390', eco: 'F-035', type: 'Furgón seco 40 pies', cap: '24 ton', axles: 2, unit: '', place: 'Patio CD Herrera', doc: 'Revista vencida', docStatus: 'alert' }
+    ];
+    var rows = ROWS.map(function (r) {
+      return Object.assign({}, r, { isHooked: !!r.unit, isFree: !r.unit, docWarn: r.docStatus !== 'ok', docOk: r.docStatus === 'ok' });
+    });
+    return {
+      theme: this.props.theme ?? 'light',
+      yes: true,
+      nav: NAV,
+      rows: rows,
+      hooked: rows.filter(function (r) { return r.isHooked; }).length,
+      free: rows.filter(function (r) { return r.isFree; }).length,
+      types: [ { value: 'furgon', label: 'Furgón seco' }, { value: 'plataforma', label: 'Plataforma' }, { value: 'refrigerado', label: 'Refrigerado' }, { value: 'camabaja', label: 'Cama baja' } ],
+      hitch: [ { value: 'si', label: 'Enganchados' }, { value: 'no', label: 'Sin enganche' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

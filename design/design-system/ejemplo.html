@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flota — ejemplo</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="components/bundle.js"></script>
+<style>
+  body { margin: 0; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans); }
+  .app { display: flex; height: 100vh; }
+  main { flex: 1; padding: var(--space-6); overflow: auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+  .top h1 { margin: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { SideNav, FleetTable, Button, Icon } = window.Flota; const h = React.createElement;
+const items = [
+  { id: 'mapa', label: 'Mapa en vivo', icon: 'map' }, { id: 'vehiculos', label: 'Vehículos', icon: 'truck', count: 6 },
+  { id: 'remolques', label: 'Remolques', icon: 'trailer' }, { id: 'conductores', label: 'Conductores', icon: 'driver' },
+  { id: 'rutas', label: 'Rutas', icon: 'route' }, { id: 'alertas', label: 'Alertas', icon: 'alert', count: 1, countTone: 'alert' }
+];
+const rows = [
+  { id: '1', plate: 'L-482915', type: 'Cabezote', trailer: 'R-01244', driver: 'Ramón Peña', status: 'moving', speed: 72, lastReport: 'hace 30 s' },
+  { id: '2', plate: 'L-118377', type: 'Camión 5 ton', driver: 'Luis Almonte', status: 'idle', speed: 0, lastReport: 'hace 2 min' },
+  { id: '3', plate: 'L-274410', type: 'Camión 10 ton', driver: 'Carlos Rosario', status: 'alert', speed: 104, lastReport: 'hace 10 s' }
+];
+function App() {
+  const [dark, setDark] = React.useState(false);
+  React.useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  return h('div', { className: 'app' },
+    h(SideNav, { items, activeId: 'vehiculos' }),
+    h('main', null,
+      h('div', { className: 'top' }, h('h1', { className: 'heading-1' }, 'Vehículos'),
+        h('div', { style: { display: 'flex', gap: 8 } },
+          h(Button, { variant: 'secondary', onClick: () => setDark(!dark) }, dark ? 'Tema claro' : 'Tema oscuro'),
+          h(Button, { icon: h(Icon, { name: 'plus', size: 16 }) }, 'Nuevo vehículo'))),
+      h(FleetTable, { rows, selectedId: '1', onSelect: () => {} })));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

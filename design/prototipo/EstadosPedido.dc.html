@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ciclo de estados de un pedido — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 48px 56px; display: flex; flex-direction: column; gap: 32px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h1 class="heading-1" style="margin: 0;">Ciclo de estados de un pedido</h1>
+<p class="body" style="margin: 0; color: var(--ink-muted); max-width: 880px;">Cada pedido cambia de estado solo, con eventos del GPS y de la app del conductor. Al iniciar la ruta todos pasan a En ejecución; solo uno a la vez está En ruta: el de la próxima parada.</p>
+</div>
+<div style="display: flex; align-items: stretch; gap: 0;">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center;">
+<div style="width: 176px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<dc-import name="EstadoPedido" estado="{{s.estado}}" hint-size="150px,22px"></dc-import>
+<span class="caption" style="color: var(--ink-muted);">Cuándo</span>
+<span class="body" style="margin-top: -8px;">{{s.when}}</span>
+<span class="caption" style="color: var(--ink-muted);">Fuente: {{s.source}}</span>
+</div>
+<svg width="40" height="16" viewBox="0 0 40 16" aria-hidden="true" style="flex: none;"><path d="M4 8h30M28 3l6 5-6 5" style="fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;"></path></svg>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+<sc-for list="{{ends}}" as="e" hint-placeholder-count="3">
+<div style="width: 236px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<dc-import name="EstadoPedido" estado="{{e.estado}}" hint-size="140px,22px"></dc-import>
+<span class="caption">{{e.when}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-top: 2px solid var(--ink);">
+<span class="body-strong">Confirmar dentro de la geocerca</span>
+<span class="body" style="color: var(--ink-muted);">Si el conductor confirma la entrega antes de salir, el pedido pasa directo de En geocerca a Entregado y se salta Salió · por confirmar.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-top: 2px solid var(--status-idle);">
+<span class="body-strong">Salida sin confirmar</span>
+<span class="body" style="color: var(--ink-muted);">Si pasan 15 min (configurable) en Salió · por confirmar, se crea una alerta para despacho. El pedido no se marca entregado sin prueba de entrega.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-top: 2px solid var(--status-moving);">
+<span class="body-strong">Lo entregado queda registrado</span>
+<span class="body" style="color: var(--ink-muted);">Entregado guarda cantidades por línea (plan vs entregado), rechazos con motivo, firma, fotos, hora y coordenadas de la confirmación.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      steps: [
+        { estado: 'programado', when: 'El pedido está asignado a una ruta que aún no sale.', source: 'despacho' },
+        { estado: 'ejecucion', when: 'La ruta sale del origen. Aplica a todos sus pedidos.', source: 'GPS · salida de geocerca origen' },
+        { estado: 'ruta', when: 'Es la próxima parada de la unidad. Solo un pedido a la vez.', source: 'sistema' },
+        { estado: 'geocerca', when: 'La unidad entra a la geocerca del cliente.', source: 'GPS · entrada a geocerca' },
+        { estado: 'salio', when: 'La unidad sale de la geocerca sin entrega confirmada.', source: 'GPS · salida de geocerca' }
+      ],
+      ends: [
+        { estado: 'entregado', when: 'Confirmado completo con firma y fotos.' },
+        { estado: 'parcial', when: 'Confirmado con faltantes o rechazos por línea.' },
+        { estado: 'rechazado', when: 'El cliente no recibe. Motivo obligatorio.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

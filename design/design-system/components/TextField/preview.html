@@ -1,0 +1,14 @@
+<!-- @dsCard group="Formularios" height=200 subtitle="Normal, monoespaciado, con sufijo, error y deshabilitado" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;background:var(--surface-000)}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}</style></head>
+<body><div id="root"></div>
+<script>
+const { TextField } = window.Flota; const h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'g' },
+  h(TextField, { label: 'Placa', required: true, mono: true, defaultValue: 'L-482915' }),
+  h(TextField, { label: 'Capacidad de carga', suffix: 'ton', inputMode: 'decimal', defaultValue: '28', hint: 'Peso máximo autorizado' }),
+  h(TextField, { label: 'Buscar unidad', icon: 'search', placeholder: 'Placa, conductor o remolque' }),
+  h(TextField, { label: 'IMEI del equipo GPS', required: true, mono: true, defaultValue: '35884910', error: 'El IMEI debe tener 15 dígitos.' }),
+  h(TextField, { label: 'Kilometraje actual', suffix: 'km', mono: true, defaultValue: '184 320' }),
+  h(TextField, { label: 'Fecha de alta', defaultValue: '30 nov 2026', disabled: true })));
+</script></body></html>

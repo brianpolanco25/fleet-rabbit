@@ -1,0 +1,8 @@
+<!-- @dsCard group="Base" height=260 subtitle="24 íconos de trazo, heredan currentColor" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;background:var(--surface-000);font-family:var(--font-sans);color:var(--ink)}.g{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}.c{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--ink-muted)}.c svg{color:var(--ink)}</style></head>
+<body><div id="root"></div>
+<script>
+const { Icon, ICON_NAMES } = window.Flota; const h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'g' }, ICON_NAMES.map(n => h('div', { key: n, className: 'c' }, h(Icon, { name: n, size: 24 }), n))));
+</script></body></html>

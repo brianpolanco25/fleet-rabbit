@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nuevo vehículo — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="vehiculos"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+<nav aria-label="Ruta de navegación" class="caption" style="display: flex; gap: 6px; color: var(--ink-muted);">
+<a href="Vehiculos.dc.html">Vehículos</a><span aria-hidden="true">/</span><span>Nuevo vehículo</span>
+</nav>
+<form style="width: 100%; max-width: 760px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 20px 24px; border-bottom: 1px solid var(--border);">
+<h1 class="heading-1" style="margin: 0;">Nuevo vehículo</h1>
+<span class="body" style="color: var(--ink-muted);">Registra la unidad y vincula su equipo GPS para verla en el mapa.</span>
+</div>
+<fieldset style="margin: 0; border: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border);">
+<legend class="caption" style="padding: 0; margin-bottom: 12px; color: var(--ink-muted);">Identificación</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+<x-import component-from-global-scope="Flota.TextField" label="Placa" placeholder="L-000000" mono="{{yes}}" required="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Tipo" placeholder="Selecciona el tipo" options="{{types}}" required="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Nº económico" placeholder="C-000" mono="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Marca" placeholder="Freightliner"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Modelo" placeholder="Cascadia"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Año" placeholder="2024" input-mode="numeric" mono="{{yes}}"></x-import>
+</div>
+</fieldset>
+<fieldset style="margin: 0; border: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border);">
+<legend class="caption" style="padding: 0; margin-bottom: 12px; color: var(--ink-muted);">Capacidad y uso</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+<x-import component-from-global-scope="Flota.TextField" label="Capacidad de carga" placeholder="0" suffix="ton" input-mode="decimal" mono="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Kilometraje actual" placeholder="0" suffix="km" input-mode="numeric" mono="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Tanque" placeholder="0" suffix="L" input-mode="numeric" mono="{{yes}}"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Conductor asignado" placeholder="Selecciona un conductor" options="{{drivers}}"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Remolque" placeholder="Sin enganche" options="{{trailers}}" hint="Solo cabezotes pueden enganchar remolque"></x-import>
+</div>
+</fieldset>
+<fieldset style="margin: 0; border: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border);">
+<legend class="caption" style="padding: 0; margin-bottom: 12px; color: var(--ink-muted);">Equipo GPS</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+<x-import component-from-global-scope="Flota.TextField" label="IMEI" default-value="86489304512" mono="{{yes}}" required="{{yes}}" input-mode="numeric" error="El IMEI debe tener 15 dígitos. Revisa la etiqueta del equipo."></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Protocolo" placeholder="Selecciona el protocolo" options="{{protocols}}"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Intervalo de reporte" default-value="30" suffix="s" input-mode="numeric" mono="{{yes}}" hint="Recomendado: 30 s en movimiento"></x-import>
+</div>
+</fieldset>
+<fieldset style="margin: 0; border: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px;">
+<legend class="caption" style="padding: 0; margin-bottom: 12px; color: var(--ink-muted);">Documentos</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+<x-import component-from-global-scope="Flota.TextField" label="Seguro — vencimiento" type="date"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Marbete — vencimiento" type="date"></x-import>
+<x-import component-from-global-scope="Flota.TextField" label="Revista — vencimiento" type="date"></x-import>
+</div>
+</fieldset>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 16px 24px; background: var(--surface-100); border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md);">
+<a href="Vehiculos.dc.html" class="fl-btn fl-btn--secondary fl-btn--md" style="text-decoration: none;">Cancelar</a>
+<x-import component-from-global-scope="Flota.Button" variant="primary" type="submit">Guardar vehículo</x-import>
+</div>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      theme: this.props.theme ?? 'light',
+      yes: true,
+      nav: [
+        { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+        { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+        { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+        { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+        { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+        { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+        { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+        { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+        { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+        { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+      ],
+      types: [ { value: 'cabezote', label: 'Cabezote' }, { value: 'camion5', label: 'Camión 5 ton' }, { value: 'camion10', label: 'Camión 10 ton' }, { value: 'liviano', label: 'Liviano' } ],
+      drivers: [ { value: 'ra', label: 'Ramón Peña' }, { value: 'la', label: 'Luis Almonte' }, { value: 'pg', label: 'Pedro Guzmán' } ],
+      trailers: [ { value: 'r00752', label: 'R-00752 · Cama baja' }, { value: 'r01390', label: 'R-01390 · Furgón 40 pies' } ],
+      protocols: [ { value: 'teltonika', label: 'Teltonika (Codec 8)' }, { value: 'queclink', label: 'Queclink' }, { value: 'gt06', label: 'GT06' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

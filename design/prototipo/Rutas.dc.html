@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rutas — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+.tab{all:unset;box-sizing:border-box;height:40px;padding:0 4px;font:500 14px/20px var(--font-sans);color:var(--ink-muted);border-bottom:2px solid transparent;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab:focus-visible,.route-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.route-row{cursor:pointer}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="rutas"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h1 class="heading-1" style="margin: 0;">Rutas</h1>
+<span class="body" style="color: var(--ink-muted);">Planificación, paradas, ETA y cumplimiento · lunes 30 nov 2026 · <span class="data">214</span> en curso</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary">Importar paradas</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="primary">Planificar ruta</x-import>
+</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<x-import component-from-global-scope="Flota.StatusBadge" status="moving" label="A tiempo" size="sm"></x-import><span class="data">{{kOnTime}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<x-import component-from-global-scope="Flota.StatusBadge" status="idle" label="Retrasadas" size="sm"></x-import><span class="data">{{kLate}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<x-import component-from-global-scope="Flota.StatusBadge" status="alert" label="Desvío" size="sm"></x-import><span class="data">{{kDev}}</span>
+</div>
+</div>
+<div role="tablist" aria-label="Estado de las rutas" style="display: flex; gap: 24px; border-bottom: 1px solid var(--border);">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" class="tab" aria-selected="{{t.on}}" style="{{t.style}}" onClick="{{t.pick}}">{{t.label}} <span class="data" style="font-size: 12px;">{{t.count}}</span></button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+<div class="fl-table-wrap" style="flex: 999 1 560px; min-width: 0; overflow-x: auto;">
+<table class="fl-table" style="min-width: 880px;">
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Origen → destino</th>
+<th>Unidad · conductor</th>
+<th class="is-num">Paradas</th>
+<th class="is-num">Salida</th>
+<th class="is-num">ETA final</th>
+<th>Carga entregada</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<tr class="{{r.cls}}" tabIndex="0" aria-selected="{{r.sel}}" onClick="{{r.pick}}">
+<td><span class="fl-data">{{r.code}}</span></td>
+<td><div class="fl-cell-stack"><span>{{r.origin}}</span><span class="fl-muted">→ {{r.destination}}</span></div></td>
+<td><div class="fl-cell-stack"><span class="fl-data">{{r.vehicle}}</span><span class="fl-muted">{{r.driver}}</span></div></td>
+<td class="is-num"><span class="fl-data">{{r.progress}}</span></td>
+<td class="is-num"><span class="fl-data">{{r.start}}</span></td>
+<td class="is-num"><span class="fl-data">{{r.etaFinal}}</span></td>
+<td><div style="display: flex; align-items: center; gap: 8px; min-width: 120px;"><div role="img" aria-label="{{r.cargoText}} entregada" style="flex: 1; height: 6px; border-radius: 3px; background: var(--surface-200); overflow: hidden;"><div style="{{r.cargoBar}}"></div></div><span class="fl-data" style="width: 40px; text-align: right;">{{r.cargoText}}</span></div></td>
+<td><x-import component-from-global-scope="Flota.StatusBadge" status="{{r.badge}}" label="{{r.badgeLabel}}" size="sm"></x-import></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border);">
+<span class="caption" style="color: var(--ink-muted);">Mostrando <span class="data" style="font-size: 12px;">1–{{shownCount}}</span> de <span class="data" style="font-size: 12px;">{{tabTotal}}</span></span>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Cargar más</x-import>
+</div>
+</div>
+<div style="flex: 0 0 340px; display: flex; flex-direction: column; gap: 8px;">
+<x-import component-from-global-scope="Flota.RoutePanel" route="{{route}}"></x-import>
+<div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+<x-import component-from-global-scope="Flota.Button" variant="ghost" size="sm">Llamar conductor</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Editar paradas</x-import>
+<a href="RutaDetalle.dc.html" class="fl-btn fl-btn--primary fl-btn--sm" style="text-decoration: none;">Ver ruta en mapa</a>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'curso', selected: 'R-2611' };
+  }
+  renderVals() {
+    var self = this;
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var R = [
+      { tab: 'curso', code: 'R-2611', origin: 'Puerto de Haina', destination: 'Zona Franca Las Américas', vehicle: 'L-482915', trailer: 'R-01244', driver: 'Ramón Peña', start: '06:07', etaFinal: '09:34', delayMin: 14, badge: 'idle', badgeLabel: 'Retrasada 14 min', cargo: 54,
+        stops: [ { name: 'Puerto de Haina', eta: '06:07', status: 'done', note: 'Carga 24 pallets' }, { name: 'Almacén Av. Kennedy', eta: '08:36', status: 'done', note: '13 entregados · 1 rechazado' }, { name: 'Zona Franca Las Américas', eta: '09:34', status: 'current', note: 'En camino · 10 pallets' } ] },
+      { tab: 'curso', code: 'R-2604', origin: 'CD Herrera', destination: 'Santiago — Parque Industrial', vehicle: 'L-274410', trailer: 'R-00987', driver: 'Carlos Rosario', start: '06:30', etaFinal: '11:05', delayMin: 18, badge: 'idle', badgeLabel: 'Retrasada 18 min', cargo: 0,
+        stops: [ { name: 'CD Herrera', eta: '07:10', status: 'done', note: 'Carga 35 min' }, { name: 'Peaje Autopista Duarte', eta: '08:55', status: 'late', note: '+18 min' }, { name: 'Bonao — Cliente Plaza Monseñor', eta: '09:50', status: 'pending', note: 'Entrega 20 min' }, { name: 'Santiago — Parque Industrial', eta: '11:05', status: 'pending' } ] },
+      { tab: 'curso', code: 'R-2615', origin: 'Zona Franca Las Américas', destination: 'Puerto de Haina', vehicle: 'L-390021', trailer: 'R-01302', driver: 'Juan Encarnación', start: '07:15', etaFinal: '09:35', delayMin: 0, badge: 'moving', badgeLabel: 'A tiempo', cargo: 0,
+        stops: [ { name: 'Zona Franca Las Américas', eta: '07:55', status: 'done', note: 'Carga 40 min' }, { name: 'Puerto de Haina', eta: '09:35', status: 'current', note: 'Entrega contenedor' } ] },
+      { tab: 'curso', code: 'R-2617', origin: 'CD Herrera', destination: 'San Pedro de Macorís', vehicle: 'L-330114', trailer: '', driver: 'Pedro Guzmán', start: '07:40', etaFinal: '10:10', delayMin: 0, badge: 'alert', badgeLabel: 'Desvío', cargo: 0,
+        stops: [ { name: 'CD Herrera', eta: '07:40', status: 'done', note: 'Carga 25 min' }, { name: 'Av. Máximo Gómez', eta: '08:30', status: 'current', note: 'Fuera del trazado 1.2 km' }, { name: 'San Pedro de Macorís', eta: '10:10', status: 'pending' } ] },
+      { tab: 'prog', code: 'R-2620', origin: 'Puerto de Haina', destination: 'La Romana — Zona Franca', vehicle: 'L-412987', trailer: 'R-01118', driver: 'Miguel Batista', start: '13:00', etaFinal: '15:30', delayMin: 0, badge: 'offline', badgeLabel: 'Programada', cargo: 0,
+        stops: [ { name: 'Puerto de Haina', eta: '13:00', status: 'pending', note: 'Carga 45 min' }, { name: 'La Romana — Zona Franca', eta: '15:30', status: 'pending' } ] },
+      { tab: 'prog', code: 'R-2621', origin: 'CD Herrera', destination: 'Baní', vehicle: 'L-118377', trailer: '', driver: 'Luis Almonte', start: '14:15', etaFinal: '15:40', delayMin: 0, badge: 'offline', badgeLabel: 'Programada', cargo: 0,
+        stops: [ { name: 'CD Herrera', eta: '14:15', status: 'pending', note: 'Carga 20 min' }, { name: 'Baní — Cliente Agroindustrial', eta: '15:40', status: 'pending' } ] },
+      { tab: 'comp', code: 'R-2598', origin: 'Puerto de Haina', destination: 'CD Herrera', vehicle: 'L-482915', trailer: 'R-01244', driver: 'Ramón Peña', start: '00:30', etaFinal: '01:45', delayMin: 0, badge: 'moving', badgeLabel: 'Entregada a tiempo', cargo: 100,
+        stops: [ { name: 'Puerto de Haina', eta: '00:30', status: 'done' }, { name: 'CD Herrera', eta: '01:45', status: 'done', note: 'Entregada 01:41' } ] }
+    ];
+    var TABS = [ ['curso', 'En curso'], ['prog', 'Programadas'], ['comp', 'Completadas hoy'] ];
+    var tab = this.state.tab;
+    var list = R.filter(function (r) { return r.tab === tab; });
+    var selCode = list.some(function (r) { return r.code === self.state.selected; }) ? self.state.selected : (list[0] ? list[0].code : '');
+    var sel = R.filter(function (r) { return r.code === selCode; })[0] || R[0];
+    var curso = R.filter(function (r) { return r.tab === 'curso'; });
+    return {
+      theme: this.props.theme ?? 'light',
+      nav: NAV,
+      kOnTime: 171, kLate: 34, kDev: 9,
+      tabs: TABS.map(function (t) {
+        var on = t[0] === tab;
+        return { label: t[1], on: on, count: ({ curso: 214, prog: 96, comp: 388 })[t[0]],
+          style: on ? 'color: var(--ink); border-bottom-color: var(--brand);' : '',
+          pick: function () { self.setState({ tab: t[0] }); } };
+      }),
+      tabTotal: ({ curso: 214, prog: 96, comp: 388 })[tab], shownCount: list.length,
+      rows: list.map(function (r) {
+        var done = r.stops.filter(function (s) { return s.status === 'done'; }).length;
+        var isSel = r.code === selCode;
+        return Object.assign({}, r, { sel: isSel, cls: 'route-row' + (isSel ? ' is-selected' : ''), progress: done + ' / ' + r.stops.length, cargoText: (r.cargo || 0) + '%', cargoBar: 'height: 100%; background: var(--status-moving); width: ' + (r.cargo || 0) + '%;',
+          pick: function () { self.setState({ selected: r.code }); } });
+      }),
+      route: { code: sel.code, origin: sel.origin, destination: sel.destination, vehicle: sel.vehicle, trailer: sel.trailer || undefined, driver: sel.driver, etaFinal: sel.etaFinal, delayMin: sel.delayMin, stops: sel.stops }
+    };
+  }
+}
+</script>
+</body>
+</html>

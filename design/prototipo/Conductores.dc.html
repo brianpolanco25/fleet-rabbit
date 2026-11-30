@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conductores — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="conductores"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h1 class="heading-1" style="margin: 0;">Conductores</h1>
+<span class="body" style="color: var(--ink-muted);">Licencias, asignación actual y horas de manejo de hoy</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary">Exportar</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="primary">Nuevo conductor</x-import>
+</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<x-import component-from-global-scope="Flota.StatusBadge" status="alert" label="Licencia vencida"></x-import>
+<span class="body" style="flex: 1 1 320px;">La licencia de Ana Mejía venció el 22 nov 2026. Retírale la asignación de <span class="data">L-205566</span> hasta que la renueve.</span>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Quitar asignación</x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;">
+<x-import component-from-global-scope="Flota.TextField" label="Buscar" placeholder="Nombre o nº de licencia" icon="search" style="flex: 1 1 280px; max-width: 360px;"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Categoría de licencia" placeholder="Todas" options="{{cats}}" style="flex: 0 1 220px;"></x-import>
+</div>
+<div class="fl-table-wrap" style="overflow-x: auto;">
+<table class="fl-table" style="min-width: 960px;">
+<thead>
+<tr>
+<th>Conductor</th>
+<th>Categoría</th>
+<th>Vence</th>
+<th>Unidad asignada</th>
+<th>Horas de manejo hoy</th>
+<th>Estado</th>
+<th>Teléfono</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="d" hint-placeholder-count="7">
+<tr>
+<td><div class="fl-cell-stack"><span style="font-weight: 600;">{{d.name}}</span><span class="fl-muted">Lic. <span class="fl-data" style="font-size: 12px;">{{d.lic}}</span></span></div></td>
+<td>{{d.cat}}</td>
+<td>
+<sc-if value="{{d.expWarn}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{d.expStatus}}" label="{{d.exp}}" size="sm"></x-import>
+</sc-if>
+<sc-if value="{{d.expOk}}" hint-placeholder-val="{{ true }}">
+<span>{{d.exp}}</span>
+</sc-if>
+</td>
+<td>
+<sc-if value="{{d.hasUnit}}" hint-placeholder-val="{{ true }}">
+<div class="fl-cell-stack"><span class="fl-data">{{d.unit}}</span><span class="fl-muted">{{d.trailerText}}</span></div>
+</sc-if>
+<sc-if value="{{d.noUnit}}" hint-placeholder-val="{{ false }}">
+<span class="fl-muted">Sin asignar</span>
+</sc-if>
+</td>
+<td>
+<div style="display: flex; align-items: center; gap: 8px; min-width: 180px;">
+<div role="img" aria-label="{{d.hoursLabel}}" style="flex: 1; height: 6px; border-radius: 3px; background: var(--surface-200); overflow: hidden;">
+<div style="{{d.barStyle}}"></div>
+</div>
+<span class="fl-data" style="width: 72px; text-align: right;">{{d.hoursText}}</span>
+</div>
+</td>
+<td><x-import component-from-global-scope="Flota.StatusBadge" status="{{d.status}}" label="{{d.statusLabel}}" size="sm"></x-import></td>
+<td><span class="fl-data">{{d.phone}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<span class="caption" style="color: var(--ink-muted);">Mostrando <span class="data" style="font-size: 12px;">1–7</span> de <span class="data" style="font-size: 12px;">2,731</span> · 50 por página</span>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm" disabled="{{yes}}">Anterior</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Siguiente</x-import>
+</div>
+</div>
+<p class="caption" style="margin: 0; color: var(--ink-muted);">Límite de manejo continuo: 10 h por jornada. La barra cambia a ámbar al pasar de 8 h.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var D = [
+      { name: 'Ramón Peña', lic: '001-1234567-8', cat: 'Categoría 4 (pesados)', exp: '14 ago 2028', expStatus: 'ok', unit: 'L-482915', trailer: 'R-01244', hours: 3.2, status: 'moving', statusLabel: 'En ruta', phone: '809-555-0142' },
+      { name: 'Carlos Rosario', lic: '402-2290184-1', cat: 'Categoría 4 (pesados)', exp: 'Vence en 20 días', expStatus: 'idle', unit: 'L-274410', trailer: 'R-00987', hours: 8.6, status: 'alert', statusLabel: 'Exceso de velocidad', phone: '829-555-0187' },
+      { name: 'Juan Encarnación', lic: '031-0457712-3', cat: 'Categoría 4 (pesados)', exp: '3 mar 2029', expStatus: 'ok', unit: 'L-390021', trailer: 'R-01302', hours: 2.4, status: 'moving', statusLabel: 'En ruta', phone: '849-555-0109' },
+      { name: 'Pedro Guzmán', lic: '001-0981235-6', cat: 'Categoría 3', exp: '19 jun 2027', expStatus: 'ok', unit: 'L-330114', trailer: '', hours: 4.1, status: 'moving', statusLabel: 'En ruta', phone: '809-555-0163' },
+      { name: 'Luis Almonte', lic: '223-0045871-9', cat: 'Categoría 3', exp: '30 ene 2028', expStatus: 'ok', unit: 'L-118377', trailer: '', hours: 5.0, status: 'idle', statusLabel: 'En parada', phone: '829-555-0121' },
+      { name: 'Miguel Batista', lic: '001-1765420-2', cat: 'Categoría 4 (pesados)', exp: '7 oct 2027', expStatus: 'ok', unit: 'L-412987', trailer: 'R-01118', hours: 9.4, status: 'idle', statusLabel: 'Descanso obligatorio', phone: '809-555-0175' },
+      { name: 'Ana Mejía', lic: '402-3318806-4', cat: 'Categoría 2', exp: 'Vencida', expStatus: 'alert', unit: 'L-205566', trailer: '', hours: 0, status: 'offline', statusLabel: 'Sin señal', phone: '849-555-0198' }
+    ];
+    var rows = D.map(function (d) {
+      var pct = Math.min(100, d.hours / 10 * 100);
+      var color = d.hours > 8 ? 'var(--status-idle)' : 'var(--brand)';
+      return Object.assign({}, d, {
+        expWarn: d.expStatus !== 'ok', expOk: d.expStatus === 'ok',
+        hasUnit: !!d.unit, noUnit: !d.unit,
+        trailerText: d.trailer ? 'con ' + d.trailer : 'Sin remolque',
+        hoursText: d.hours.toFixed(1) + ' / 10 h',
+        hoursLabel: d.hours.toFixed(1) + ' de 10 horas de manejo',
+        barStyle: 'width: ' + pct + '%; height: 100%; background: ' + color + ';'
+      });
+    });
+    return {
+      theme: this.props.theme ?? 'light',
+      yes: true,
+      nav: NAV,
+      rows: rows,
+      cats: [ { value: '2', label: 'Categoría 2' }, { value: '3', label: 'Categoría 3' }, { value: '4', label: 'Categoría 4 (pesados)' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

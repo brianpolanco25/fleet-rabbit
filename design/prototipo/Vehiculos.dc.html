@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vehículos — Flota</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/flota/tokens.css">
+<link rel="stylesheet" href="ds/flota/components/bundle.css">
+<script src="ds/flota/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--ink)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="display: flex; flex-wrap: wrap; min-height: 900px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+<div style="display: flex; align-self: stretch;">
+<x-import component-from-global-scope="Flota.SideNav" items="{{nav}}" active-id="vehiculos"></x-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<h1 class="heading-1" style="margin: 0;">Vehículos</h1>
+<span class="body" style="color: var(--ink-muted);">Cabezotes, camiones y livianos de la flota</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary">Exportar</x-import>
+<a href="NuevoVehiculo.dc.html" class="fl-btn fl-btn--primary fl-btn--md" style="text-decoration: none;">Nuevo vehículo</a>
+</div>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{summary}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{s.status}}" size="sm"></x-import>
+<span class="data">{{s.count}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;">
+<x-import component-from-global-scope="Flota.TextField" label="Buscar" placeholder="Placa, conductor o remolque" icon="search" style="flex: 1 1 280px; max-width: 360px;"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Tipo" placeholder="Todos los tipos" options="{{types}}" style="flex: 0 1 200px;"></x-import>
+<x-import component-from-global-scope="Flota.Select" label="Estado" placeholder="Todos los estados" options="{{statuses}}" style="flex: 0 1 200px;"></x-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+<div style="flex: 999 1 560px; min-width: 0; overflow-x: auto;">
+<x-import component-from-global-scope="Flota.FleetTable" rows="{{rows}}" selected-id="{{selectedId}}" on-select="{{select}}"></x-import>
+</div>
+<aside aria-label="Ficha del vehículo" style="flex: 1 1 320px; max-width: 380px; display: flex; flex-direction: column; background: var(--surface-000); border: 1px solid var(--border); border-radius: var(--radius-md);">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<span class="data" style="font-size: 18px; line-height: 24px;">{{v.plate}}</span>
+<span class="caption" style="color: var(--ink-muted);">{{v.type}} · Nº económico {{v.eco}}</span>
+</div>
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{v.status}}"></x-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<span class="caption" style="color: var(--ink-muted);">Identificación</span>
+<div class="body" style="display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px;">
+<span style="color: var(--ink-muted);">Marca / modelo</span><span>{{v.model}}</span>
+<span style="color: var(--ink-muted);">Año</span><span class="data">{{v.year}}</span>
+<span style="color: var(--ink-muted);">VIN</span><span class="data" style="overflow-wrap: anywhere;">{{v.vin}}</span>
+<span style="color: var(--ink-muted);">Kilometraje</span><span class="data">{{v.km}}</span>
+<span style="color: var(--ink-muted);">GPS (IMEI)</span><span class="data">{{v.imei}}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-bottom: 1px solid var(--border);">
+<span class="caption" style="color: var(--ink-muted);">Documentos</span>
+<sc-for list="{{v.docs}}" as="d" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+<span class="body">{{d.name}}</span>
+<sc-if value="{{d.warn}}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="Flota.StatusBadge" status="{{d.status}}" label="{{d.label}}" size="sm"></x-import>
+</sc-if>
+<sc-if value="{{d.ok}}" hint-placeholder-val="{{ true }}">
+<span class="caption" style="color: var(--ink-muted);">{{d.label}}</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px;">
+<span class="caption" style="color: var(--ink-muted);">Próximo mantenimiento</span>
+<span class="body">{{v.service}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+<a href="Main.dc.html" class="fl-btn fl-btn--primary fl-btn--sm" style="text-decoration: none;">Ver en mapa</a>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Editar</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="ghost" size="sm">Enganchar remolque</x-import>
+</div>
+</div>
+</aside>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<span class="caption" style="color: var(--ink-muted);">Mostrando <span class="data" style="font-size: 12px;">1–8</span> de <span class="data" style="font-size: 12px;">2,486</span> · 50 por página</span>
+<div style="display: flex; gap: 8px;">
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm" disabled="{{yes}}">Anterior</x-import>
+<x-import component-from-global-scope="Flota.Button" variant="secondary" size="sm">Siguiente</x-import>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { selected: '1' };
+  }
+  renderVals() {
+    var self = this;
+    var NAV = [
+      { id: 'mapa', label: 'Mapa en vivo', icon: 'map', href: 'Main.dc.html' },
+      { id: 'vehiculos', label: 'Vehículos', icon: 'truck', href: 'Vehiculos.dc.html', count: 2486 },
+      { id: 'remolques', label: 'Remolques', icon: 'trailer', href: 'Remolques.dc.html', count: 1904 },
+      { id: 'conductores', label: 'Conductores', icon: 'driver', href: 'Conductores.dc.html', count: 2731 },
+      { id: 'rutas', label: 'Rutas', icon: 'route', href: 'Rutas.dc.html', count: 214 },
+      { id: 'ia', label: 'Inteligencia', icon: 'dashboard', href: 'IA.dc.html', count: 6, countTone: 'alert' },
+      { id: 'reportes', label: 'Reportes', icon: 'document', href: 'Reportes.dc.html' },
+      { id: 'geocercas', label: 'Geocercas', icon: 'geofence', count: 1312 },
+      { id: 'alertas', label: 'Alertas', icon: 'alert', count: 37, countTone: 'alert' },
+      { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+    ];
+    var ROWS = [
+      { id: '1', plate: 'L-482915', type: 'Cabezote', trailer: 'R-01244', driver: 'Ramón Peña', status: 'moving', speed: 64, lastReport: 'hace 30 s',
+        eco: 'C-014', model: 'Freightliner Cascadia', year: 2021, vin: '3AKJHHDR5MSMA1842', km: '312,480 km', imei: '864893045127730',
+        docs: [ ['Seguro', 'idle', 'Vence en 12 días'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 14 mar 2027'] ],
+        service: 'Cambio de aceite a los 315,000 km (faltan 2,520 km)' },
+      { id: '3', plate: 'L-274410', type: 'Camión 10 ton', trailer: 'R-00987', driver: 'Carlos Rosario', status: 'alert', speed: 104, lastReport: 'hace 10 s',
+        eco: 'T-008', model: 'Isuzu FVR', year: 2019, vin: 'JALFVR34XK7000391', km: '228,915 km', imei: '864893045118204',
+        docs: [ ['Seguro', 'ok', 'Vigente · 2 feb 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'alert', 'Vencida'] ],
+        service: 'Revisión de frenos programada el 4 dic 2026' },
+      { id: '4', plate: 'L-390021', type: 'Cabezote', trailer: 'R-01302', driver: 'Juan Encarnación', status: 'moving', speed: 58, lastReport: 'hace 1 min',
+        eco: 'C-021', model: 'International LT', year: 2022, vin: '3HSDZAPR4NN510277', km: '198,340 km', imei: '864893045130981',
+        docs: [ ['Seguro', 'ok', 'Vigente · 9 ago 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 21 may 2027'] ],
+        service: 'Rotación de neumáticos a los 200,000 km' },
+      { id: '7', plate: 'L-330114', type: 'Camión 5 ton', driver: 'Pedro Guzmán', status: 'moving', speed: 41, lastReport: 'hace 20 s',
+        eco: 'T-015', model: 'Hino 500', year: 2020, vin: 'JHHAFJ4H5LK004512', km: '142,007 km', imei: '864893045121573',
+        docs: [ ['Seguro', 'ok', 'Vigente · 17 ene 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'idle', 'Vence en 25 días'] ],
+        service: 'Cambio de aceite a los 145,000 km' },
+      { id: '2', plate: 'L-118377', type: 'Camión 5 ton', driver: 'Luis Almonte', status: 'idle', speed: 0, lastReport: 'hace 2 min',
+        eco: 'T-011', model: 'Hino 500', year: 2018, vin: 'JHHAFJ4H2JK003118', km: '265,770 km', imei: '864893045109916',
+        docs: [ ['Seguro', 'ok', 'Vigente · 3 abr 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 8 feb 2027'] ],
+        service: 'Cambio de filtros a los 270,000 km' },
+      { id: '8', plate: 'L-412987', type: 'Cabezote', trailer: 'R-01118', driver: 'Miguel Batista', status: 'idle', speed: 0, lastReport: 'hace 5 min',
+        eco: 'C-019', model: 'Freightliner Cascadia', year: 2020, vin: '3AKJHHDR1LSLB7790', km: '401,225 km', imei: '864893045114620',
+        docs: [ ['Seguro', 'ok', 'Vigente · 11 nov 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 2 jul 2027'] ],
+        service: 'Servicio mayor a los 405,000 km' },
+      { id: '5', plate: 'L-205566', type: 'Liviano', driver: 'Ana Mejía', status: 'offline', speed: null, lastReport: 'hace 47 min',
+        eco: 'V-003', model: 'Toyota Hilux', year: 2023, vin: 'MR0HA3CD1P0412256', km: '58,410 km', imei: '864893045133402',
+        docs: [ ['Seguro', 'ok', 'Vigente · 25 sep 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 30 oct 2027'] ],
+        service: 'Cambio de aceite a los 60,000 km' },
+      { id: '6', plate: 'L-551208', type: 'Cabezote', status: 'maintenance', speed: null, lastReport: 'hace 3 h',
+        eco: 'C-009', model: 'Mack Anthem', year: 2017, vin: '1M1AN07Y1HM028815', km: '512,904 km', imei: '864893045102275',
+        docs: [ ['Seguro', 'ok', 'Vigente · 6 may 2027'], ['Marbete', 'ok', 'Vigente · 30 jun 2027'], ['Revista', 'ok', 'Vigente · 19 ene 2027'] ],
+        service: 'En taller: cambio de frenos. Salida estimada 1 dic 2026' }
+    ];
+    var sel = ROWS.filter(function (r) { return r.id === self.state.selected; })[0] || ROWS[0];
+    var counts = ['moving', 'idle', 'offline', 'alert', 'maintenance'].map(function (s) {
+      return { status: s, count: ({ moving: '1,742', idle: '386', offline: '214', alert: '37', maintenance: '107' })[s] };
+    });
+    return {
+      theme: this.props.theme ?? 'light',
+      yes: true,
+      nav: NAV,
+      summary: counts,
+      rows: ROWS.map(function (r) { return { id: r.id, plate: r.plate, type: r.type, trailer: r.trailer, driver: r.driver, status: r.status, speed: r.speed, lastReport: r.lastReport }; }),
+      selectedId: sel.id,
+      select: function (id) { self.setState({ selected: id }); },
+      types: [ { value: 'cabezote', label: 'Cabezote' }, { value: 'camion5', label: 'Camión 5 ton' }, { value: 'camion10', label: 'Camión 10 ton' }, { value: 'liviano', label: 'Liviano' } ],
+      statuses: [ { value: 'moving', label: 'En movimiento' }, { value: 'idle', label: 'Detenido' }, { value: 'offline', label: 'Sin señal' }, { value: 'alert', label: 'Alerta' }, { value: 'maintenance', label: 'Mantenimiento' } ],
+      v: Object.assign({}, sel, {
+        docs: sel.docs.map(function (d) { return { name: d[0], status: d[1], label: d[2], warn: d[1] !== 'ok', ok: d[1] === 'ok' }; })
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Patrones" height=600 subtitle="Alta de vehículo: campos agrupados por bloque" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:var(--surface-100);font-family:var(--font-sans);color:var(--ink)}
+.card{max-width:760px;background:var(--surface-000);border:1px solid var(--border);border-radius:var(--radius-md)}
+.head{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border)}
+.head h1{margin:0;font-size:18px;line-height:26px;font-weight:600}
+.sec{padding:16px 24px;border-bottom:1px solid var(--border)}
+.sec h2{margin:0 0 12px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-muted)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px}
+</style></head>
+<body><div id="root"></div>
+<script>
+const { TextField, Select, Button, Icon } = window.Flota; const h = React.createElement;
+const tipos = [{ value: 'cabezote', label: 'Cabezote' }, { value: 'camion5', label: 'Camión 5 ton' }, { value: 'camion10', label: 'Camión 10 ton' }, { value: 'liviano', label: 'Liviano' }];
+ReactDOM.createRoot(document.getElementById('root')).render(h('form', { className: 'card', onSubmit: e => e.preventDefault() },
+  h('div', { className: 'head' }, h('h1', null, 'Nuevo vehículo'), h(Button, { variant: 'ghost', size: 'sm', icon: h(Icon, { name: 'close', size: 16 }), 'aria-label': 'Cerrar' })),
+  h('div', { className: 'sec' }, h('h2', null, 'Identificación'), h('div', { className: 'g' },
+    h(TextField, { label: 'Placa', required: true, mono: true, defaultValue: 'L-512077' }),
+    h(Select, { label: 'Tipo de unidad', required: true, options: tipos, defaultValue: 'cabezote' }),
+    h(TextField, { label: 'Nº económico', mono: true, defaultValue: 'CB-061' }),
+    h(TextField, { label: 'Marca', defaultValue: 'Freightliner' }),
+    h(TextField, { label: 'Modelo', defaultValue: 'Cascadia' }),
+    h(TextField, { label: 'Año', inputMode: 'numeric', mono: true, defaultValue: '2022' }))),
+  h('div', { className: 'sec' }, h('h2', null, 'Capacidad y uso'), h('div', { className: 'g' },
+    h(TextField, { label: 'Capacidad de arrastre', suffix: 'ton', mono: true, defaultValue: '36' }),
+    h(TextField, { label: 'Kilometraje actual', suffix: 'km', mono: true, defaultValue: '184 320' }),
+    h(Select, { label: 'Base', options: [{ value: 'haina', label: 'Haina' }, { value: 'stgo', label: 'Santiago' }], defaultValue: 'haina' }))),
+  h('div', { className: 'sec' }, h('h2', null, 'Equipo GPS'), h('div', { className: 'g' },
+    h(TextField, { label: 'IMEI', required: true, mono: true, defaultValue: '35884910', error: 'El IMEI debe tener 15 dígitos.' }),
+    h(Select, { label: 'Protocolo', options: [{ value: 'teltonika', label: 'Teltonika' }, { value: 'queclink', label: 'Queclink' }, { value: 'concox', label: 'Concox' }], defaultValue: 'teltonika' }),
+    h(TextField, { label: 'Intervalo de reporte', suffix: 's', mono: true, defaultValue: '30', hint: 'En movimiento; detenido usa 300 s' }))),
+  h('div', { className: 'foot' }, h(Button, { variant: 'secondary' }, 'Cancelar'), h(Button, { type: 'submit' }, 'Guardar vehículo'))));
+</script></body></html>

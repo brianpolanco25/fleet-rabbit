@@ -1,0 +1,14 @@
+<!-- @dsCard group="Estado" height=96 subtitle="Cinco estados de unidad, forma + color + texto" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;background:var(--surface-100)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}</style></head>
+<body><div id="root"></div>
+<script>
+const { StatusBadge } = window.Flota; const h = React.createElement;
+const all = ['moving','idle','offline','alert','maintenance'];
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', { className: 'row' }, all.map(s => h(StatusBadge, { key: s, status: s }))),
+  h('div', { className: 'row' },
+    h(StatusBadge, { status: 'alert', size: 'sm', label: 'Exceso de velocidad' }),
+    h(StatusBadge, { status: 'alert', size: 'sm', label: 'Salida de geocerca' }),
+    h(StatusBadge, { status: 'idle', size: 'sm', label: 'Ralentí 14 min' }))));
+</script></body></html>

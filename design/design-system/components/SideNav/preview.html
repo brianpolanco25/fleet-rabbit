@@ -1,0 +1,25 @@
+<!-- @dsCard group="Navegación" height=420 subtitle="Navegación principal, expandida y colapsada" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:var(--surface-100)}.row{display:flex;gap:24px;height:420px}.foot{display:flex;align-items:center;gap:8px;padding:0 8px;font:500 13px/18px var(--font-sans);color:var(--ink-muted)}</style></head>
+<body><div id="root"></div>
+<script>
+const { SideNav, Icon } = window.Flota; const h = React.createElement;
+const items = [
+  { id: 'mapa', label: 'Mapa en vivo', icon: 'map' },
+  { id: 'vehiculos', label: 'Vehículos', icon: 'truck', count: 48 },
+  { id: 'remolques', label: 'Remolques', icon: 'trailer', count: 31 },
+  { id: 'conductores', label: 'Conductores', icon: 'driver', count: 52 },
+  { id: 'rutas', label: 'Rutas', icon: 'route' },
+  { id: 'geocercas', label: 'Geocercas', icon: 'geofence' },
+  { id: 'alertas', label: 'Alertas', icon: 'alert', count: 3, countTone: 'alert' },
+  { id: 'mantenimiento', label: 'Mantenimiento', icon: 'wrench' }
+];
+function Demo() {
+  const [a, setA] = React.useState('mapa');
+  const foot = h('a', { className: 'fl-nav__item', href: '#' }, h(Icon, { name: 'settings' }), h('span', { className: 'fl-nav__label' }, 'Configuración'));
+  return h('div', { className: 'row' },
+    h(SideNav, { items, activeId: a, onSelect: setA, footer: foot }),
+    h(SideNav, { items, activeId: a, onSelect: setA, collapsed: true }));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script></body></html>

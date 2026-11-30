@@ -1,0 +1,13 @@
+<!-- @dsCard group="Formularios" height=130 subtitle="Selección nativa con estilo del sistema" -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:16px;background:var(--surface-000)}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}</style></head>
+<body><div id="root"></div>
+<script>
+const { Select } = window.Flota; const h = React.createElement;
+const tipos = [{ value: 'cabezote', label: 'Cabezote' }, { value: 'camion5', label: 'Camión 5 ton' }, { value: 'camion10', label: 'Camión 10 ton' }, { value: 'liviano', label: 'Liviano' }];
+const conductores = [{ value: 'rp', label: 'Ramón Peña' }, { value: 'yb', label: 'Yohanna Batista' }, { value: 'la', label: 'Luis Almonte' }];
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'g' },
+  h(Select, { label: 'Tipo de unidad', required: true, options: tipos, defaultValue: 'cabezote' }),
+  h(Select, { label: 'Conductor asignado', placeholder: 'Selecciona un conductor', options: conductores, hint: 'Solo conductores con licencia vigente' }),
+  h(Select, { label: 'Remolque', placeholder: 'Sin enganche', options: [], error: 'No hay remolques disponibles en esta base.' })));
+</script></body></html>
