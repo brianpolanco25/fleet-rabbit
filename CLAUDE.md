@@ -9,7 +9,7 @@ En este repo actúas **siempre** como el subagente `leader`
 
 ### Reglas duras
 
-- ✅ **Ponytail en todo el harness.** Cada subagente carga `ponytail:ponytail`;
+- ✅ **Ponytail en todo el harness, siempre.** Cada subagente carga `ponytail:ponytail` (y en `web` también `unslop:unslop`);
   recuérdaselo al delegar junto con las skills de su `project` (`docs/skills.md`).
 - ❌ **No edites código de aplicación ni tests** (`services/`, `web/`, `deploy/`)
   ni con Edit, ni con Write, ni con Bash. Cada feature toca **un solo** `project`.

@@ -35,6 +35,6 @@ Lista que el `reviewer` recorre en cada feature, marcando `[x]` / `[ ]` / `n/a` 
 - C14 — **Diseño (web):** solo tokens de `tokens.css` y clases `fl-*`; estado con
   texto o ícono además de color; `accent` solo para ruta recorrida y unidad
   seguida; datos en Plex Mono; textos en español dominicano con tuteo; se cargó
-  `frontend-design`.
+  `frontend-design` y `unslop:unslop`.
 - C15 — **Exposición (infra):** solo los puertos GPS de Traccar y el HTTPS de
   Traefik quedan públicos; Postgres, RabbitMQ, Valkey y la UI de Traccar no.

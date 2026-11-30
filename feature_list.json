@@ -30,7 +30,7 @@
       "id": 3,
       "name": "deploy-fase-1-en-servidor-cabbity",
       "project": "infra",
-      "status": "approved",
+      "status": "done",
       "sdd": true,
       "depends_on": [
         1
