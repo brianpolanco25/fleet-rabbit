@@ -68,7 +68,7 @@ services:
       - "5027:5027"   # teltonika
       - "5023:5023"   # gt06
       - "5004:5004"   # queclink
-      - "5055:5055"   # osmand (pruebas / app conductor)
+      - "127.0.0.1:5055:5055"   # osmand: solo localhost (smoke por ssh, pruebas)
     healthcheck:
       test: wget -q -O /dev/null http://localhost:8082/api/server
       interval: 5s

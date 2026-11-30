@@ -29,6 +29,8 @@ https://claude.ai/artifact/XxAzCZXZpr2vKZ8P8oxZiF
   `docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e GOMODCACHE=/c/gomod -e GOCACHE=/c/gobuild -v $PWD/.cache:/c -v $PWD/services:/src -w /src golang:1.26-alpine go <cmd>`.
 - `./init.sh smoke` levanta el stack (`docker compose up --build --wait`), manda una
   posición OsmAnd y exige que aparezca en `positions`. Necesita `deploy/.env`.
+  Remoto: `SMOKE_SSH=cabbity SMOKE_PROJECT=<appName de Dokploy> ./init.sh smoke` (sin `up`, vía ssh).
+  Siempre borra lo que siembra (deja 1 fila fija en `tc_devices`).
 - `docker compose up -d` corre la **imagen**, no el código del árbol: tras cambiar
   `services/` hace falta `--build` antes de decir «verificado contra el stack».
 
@@ -40,7 +42,7 @@ docker compose up -d --build
 docker compose logs -f traccar ingest
 ```
 
-Puertos locales: 5027 Teltonika, 5023 GT06, 5004 Queclink, 5055 OsmAnd (HTTP).
+Puertos locales: 5027 Teltonika, 5023 GT06, 5004 Queclink, 5055 OsmAnd (HTTP, solo 127.0.0.1).
 RabbitMQ y Postgres no se publican; entra con `docker compose exec`.
 
 ## Commits

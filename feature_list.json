@@ -30,7 +30,7 @@
       "id": 3,
       "name": "deploy-fase-1-en-servidor-cabbity",
       "project": "infra",
-      "status": "pending",
+      "status": "in_progress",
       "sdd": true,
       "depends_on": [
         1
@@ -61,7 +61,7 @@
       "id": 5,
       "name": "api-auth-y-tenants",
       "project": "backend",
-      "status": "pending",
+      "status": "approved",
       "sdd": true,
       "depends_on": [
         1
@@ -111,7 +111,7 @@
       "id": 8,
       "name": "scaffold-web-vue-y-componentes-del-design-system",
       "project": "web",
-      "status": "pending",
+      "status": "in_progress",
       "sdd": true,
       "acceptance": [
         "web/ con Vue 3 + Vite + TypeScript + Pinia + Vue Router, scripts typecheck (vue-tsc) y test (vitest) que usa ./init.sh",

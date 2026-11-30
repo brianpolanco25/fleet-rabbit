@@ -8,6 +8,7 @@
 #   ./init.sh fast <id> [--test <ruta>]... igual, pero exige sdd:false
 #   ./init.sh <scope>                      gate COMPLETO de un project (lo corre el humano)
 #   ./init.sh smoke                        GPS → Traccar → RabbitMQ → ingest → BD sobre el stack real (humano)
+#   SMOKE_SSH=<alias> SMOKE_PROJECT=<appName> ./init.sh smoke   igual, contra el servidor por ssh (sin `up`)
 #   ./init.sh validate                     valida feature_list.json
 #   ./init.sh backlog add '<json>' | set <id> <status> | done <id>
 #   ./init.sh commit <mensaje> <archivo>...  commit con allowlist exacta
@@ -176,22 +177,40 @@ check_infra() {
 }
 
 # Prueba de humo sobre el stack real: un equipo OsmAnd de prueba manda una posición
-# y tiene que aparecer en `positions` en menos de 30 s.
+# y tiene que aparecer en `positions` en menos de 30 s. Local por defecto; remoto con
+# SMOKE_SSH=<alias ssh> SMOKE_PROJECT=<appName de Dokploy> (no hace `up`). Siempre limpia.
 smoke() {
   log "smoke — equipo → Traccar → RabbitMQ → ingest → TimescaleDB"
-  [ -f "$DEPLOY/.env" ] || { err "falta deploy/.env (cp deploy/.env.example deploy/.env)"; return; }
-  compose up -d --build --wait >/dev/null 2>&1 || { compose ps; err "el stack no levantó"; return; }
-  local imei=000000000000001 ts n=0 psql=(compose exec -T postgres psql -U fleet_rabbit -d fleet_rabbit -tAc)
-  "${psql[@]}" "INSERT INTO tenants(name) SELECT 'smoke' WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE name='smoke');
+  local imei=000000000000001 ts n=0
+  if [ -n "${SMOKE_SSH:-}" ]; then
+    [ -n "${SMOKE_PROJECT:-}" ] || { err "SMOKE_SSH requiere SMOKE_PROJECT (appName de Dokploy)"; return; }
+    sql_main() { printf '%s' "$1" | ssh "$SMOKE_SSH" docker exec -i "$SMOKE_PROJECT-postgres-1" psql -U fleet_rabbit -d fleet_rabbit -tA -v ON_ERROR_STOP=1 -1; }
+    sql_traccar() { printf '%s' "$1" | ssh "$SMOKE_SSH" docker exec -i "$SMOKE_PROJECT-traccar-db-1" psql -U traccar -d traccar -tA -v ON_ERROR_STOP=1 -1; }
+    http_get() { ssh "$SMOKE_SSH" "curl -fsS -m 5 '$1'"; }
+  else
+    [ -f "$DEPLOY/.env" ] || { err "falta deploy/.env (cp deploy/.env.example deploy/.env)"; return; }
+    compose up -d --build --wait >/dev/null 2>&1 || { compose ps; err "el stack no levantó"; return; }
+    sql_main() { printf '%s' "$1" | compose exec -T postgres psql -U fleet_rabbit -d fleet_rabbit -tA -v ON_ERROR_STOP=1 -1; }
+    sql_traccar() { printf '%s' "$1" | compose exec -T traccar-db psql -U traccar -d traccar -tA -v ON_ERROR_STOP=1 -1; }
+    http_get() { curl -fsS -m 5 "$1"; }
+  fi
+  sql_main "INSERT INTO tenants(name) SELECT 'smoke' WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE name='smoke');
     INSERT INTO gps_devices(tenant_id, imei, protocol) SELECT id, '$imei', 'osmand' FROM tenants WHERE name='smoke' ON CONFLICT (imei) DO NOTHING;" >/dev/null \
     || { err "no se pudo sembrar el equipo de prueba"; return; }
   ts="$(date +%s)"
-  curl -fsS -m 5 "http://localhost:5055/?id=$imei&lat=18.4861&lon=-69.9312&speed=10&timestamp=$ts" >/dev/null || { err "Traccar no aceptó la posición"; return; }
-  for _ in $(seq 30); do
-    n="$("${psql[@]}" "SELECT count(*) FROM positions p JOIN gps_devices d ON d.id=p.device_id WHERE d.imei='$imei' AND p.time=to_timestamp($ts)")"
-    [ "$n" = 1 ] && break; sleep 1
-  done
-  [ "$n" = 1 ] && ok "la posición llegó a positions" || err "la posición no llegó en 30 s (docker compose logs traccar ingest)"
+  if http_get "http://localhost:5055/?id=$imei&lat=18.4861&lon=-69.9312&speed=10&timestamp=$ts" >/dev/null; then
+    for _ in $(seq 30); do
+      n="$(sql_main "SELECT count(*) FROM positions p JOIN gps_devices d ON d.id=p.device_id WHERE d.imei='$imei' AND p.time=to_timestamp($ts)")"
+      [ "$n" = 1 ] && break; sleep 1
+    done
+    [ "$n" = 1 ] && ok "la posición llegó a positions" || err "la posición no llegó en 30 s (docker compose logs traccar ingest)"
+  else err "Traccar no aceptó la posición"; fi
+  # Limpieza siempre. La fila de tc_devices se conserva: borrarla por SQL deja incoherente la caché de Traccar.
+  sql_main "DELETE FROM positions WHERE device_id IN (SELECT id FROM gps_devices WHERE imei='$imei');
+    DELETE FROM gps_devices WHERE imei='$imei';
+    DELETE FROM tenants WHERE name='smoke' AND NOT EXISTS (SELECT 1 FROM gps_devices d WHERE d.tenant_id=tenants.id);" >/dev/null \
+    && sql_traccar "DELETE FROM tc_positions WHERE deviceid IN (SELECT id FROM tc_devices WHERE uniqueid='$imei');" >/dev/null \
+    || err "falló la limpieza del smoke (revisar gps_devices/tenants 'smoke' y tc_positions)"
 }
 
 doctor() {
